@@ -1,0 +1,1086 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,enumitem,xcolor,xurl}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Conditional extensions of deterministic discrete logarithm algorithms},pdfauthor={Research working note},pdfsubject={Terminal contraction, space bounds, finite abelian presentations}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Conditional discrete-log extensions}
+\fancyhead[R]{\small 27 November 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{2em}
+\title{Conditional extensions of deterministic\\discrete logarithm algorithms\\[0.6em]\large Smaller space, reusable coordinates, and full abelian presentations}
+\author{Research working note}
+\date{27 November 2026}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+We derive extensions of the November 23, 2026 manuscript of Liu, Zhang,
+and Ren, under the same explicit Cauchy--Hermite contraction premise.
+A variable number of groups permits a single terminal-preserving expansion,
+followed by direct evaluation of the small children.  This preserves time
+$2^{O(b/\sqrt{\log\log b})}$ while improving space to
+$2^{O(b\log\log b/\sqrt{\log b})}$.
+An elementary short-translation theorem replaces cyclic logarithm recovery
+by computation of a complete finite abelian presentation.  It yields
+deterministic group structure and arbitrary-base subgroup membership for
+every elliptic curve over a prime field, and transfers to fixed-degree
+extension fields under explicit sparse-encoding hypotheses.  A sharp
+determinant bound reduces relation-cut counts for composite moduli.
+Preprocessing can be reused for faster later coordinate queries; the best
+query-time and smallest-space parameter choices are distinct.  Full proofs
+of the new algebraic statements and the contraction retuning are supplied,
+together with exact finite presentation checks.
+\end{abstract}
+
+\section{Scope, premises, and principal conclusions}
+\label{sec:scope}
+
+This note was developed in the research session following a targeted audit
+of \cite{lzr}.  The inspected source is the 24-page author-hosted manuscript
+dated November 23, 2026.  We did not establish that the current ePrint PDF
+is byte-identical to that version.  We make no literature-priority claim
+for the deductions below and no new assertion of independent certification
+of the external contraction construction.
+
+All algorithmic conclusions are conditional on the explicit construction
+in Appendix D of \cite{openai}, not merely on the negation of ETH.
+We use the audited arithmetic gadgets, factor-base argument, positive
+separator, and degree-sensitive scalar lemma of \cite{lzr}.  The transfer
+to a variable grouping alphabet and the additional presentation arguments
+are proved here.  The short-translation theorem and the matrix determinant
+inequality themselves are unconditional elementary results.
+
+For prime-field problems write $b=\lceil\log_2p\rceil$.
+Logarithms in asymptotic bounds are binary and truncated below by positive
+constants when necessary.  Running time counts deterministic bit operations
+on a fixed multitape Turing machine, and space counts tape cells.
+Implicit constants may depend on a fixed extension degree or a fixed
+encoding family; they do not depend on the input prime.
+
+\paragraph{Combined strengthened conclusion.}
+Under the contraction premise, the whole group $E(\mathbb F_p)$, for
+arbitrary nonsingular $E$ and $p>3$, admits deterministic explicit
+invariant-factor coordinates with preprocessing bounds
+\begin{equation}
+\label{eq:scope-main}
+ T_{\mathrm{pre}}(b)=2^{O(b/\sqrt{\log\log b})},\qquad
+ \operatorname{Space}(b)=
+ 2^{O(b\log\log b/\sqrt{\log b})}.
+\end{equation}
+The output supports point orders, arbitrary cyclic-subgroup membership and
+discrete logarithms, and multigenerator subgroup membership and representation.
+The same construction applies to $\mathbb F_p^\times$ without requiring a
+factorization of $p-1$.  Fixed-degree field extensions are addressed below.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Parameter choice & $m$ & Space exponent & Online-query exponent\\
+\midrule
+Faster queries & $(\log b)^{1/4}$ & $b/(\log b)^{1/4}$ & $b/(\log b)^{1/4}$\\
+Smaller space & $\sqrt{\log b}/\log\log b$ & $b\log\log b/\sqrt{\log b}$ & $b/\log\log b$\\
+\bottomrule
+\end{tabular}
+\caption{Each exponent $F$ denotes a bound $2^{O(F)}$.  Both profiles
+have preprocessing time $2^{O(b/\sqrt{\log\log b})}$.  They are different
+tradeoffs; the fastest displayed online rate is not claimed simultaneously
+with the smaller-space rate.}
+\label{tab:scope-profiles}
+\end{table}
+
+The improvement in space is strict at the level of exponent scales:
+\[
+ \frac{b\log\log b/\sqrt{\log b}}{b/(\log b)^{1/4}}
+ =\frac{\log\log b}{(\log b)^{1/4}}\longrightarrow0.
+\]
+These are asymptotic results.  The very large threshold constants inherited
+from the contraction construction remain; no practical cryptanalytic
+performance claim follows from the present deductions.
+
+
+
+\section{One-step terminal contraction and a space improvement}
+\label{sec:con}
+
+We work conditionally on the explicit Cauchy--Hermite construction of
+\cite{openai}, as in \cite{lzr}.  The improvement below changes the number
+of groups in one application of that construction.  It preserves the
+asymptotic time bound and improves the space bound.  No assertion of
+practical efficiency or literature priority is intended.  All logarithms
+are binary, with a fixed positive truncation for small arguments.
+
+\begin{lemma}[A variable number of terminal-preserving groups]
+\label{thm:con-groups}
+Let a bipartite Boolean tensor graph have $M$ internal edges and $\beta$
+terminal legs, with at most one terminal on each vertex.  Suppose the
+total degree is at most $\Delta$.  Let $r\ge8$, $a\ge1$,
+$1\le u\le\min(a,M)$, and set
+\[
+ L=2^a,\qquad D_{\rm arr}=r^{2a},\qquad h=\lceil3M/u\rceil.
+\]
+Assume
+\[
+ M\ge(a+2)D_{\rm arr}^{\,2}\Delta,\qquad
+ M\ge LD_{\rm arr},\qquad 2L\le\Delta.
+\]
+The one-step identity of \cite[Lemma~5.1]{lzr} holds with $r$ groups
+instead of $64$.  Every child has at most $6M/r$ internal edges, the
+sum of child edge counts is $2M$, and its terminal count is at most
+\[
+ \frac{\beta}{r}+\sqrt{(a+2)\beta}
+ \le \frac{2\beta}{r}+\frac r4(a+2).
+\]
+For $i=v_2(t)<u$, put $D_t=L/2^i$ and
+$\varpi_t=\varpi+8hD_t+8M(a+1)$.  There are at most
+$\exp O(\sqrt{M\varpi_t/D_t})$ mode vectors at each node and interpolation
+value.  This estimate contains no additional factor depending on $r$.
+\end{lemma}
+
+\begin{proof}
+Label vertices independently by elements of $[r]^a$.  For a pair of
+labels $\gamma$, let $X_\gamma$ count its edges; let $Y_{i,g}$ count
+terminals whose host has symbol $g$ in coordinate $i$.  Conditional
+expectations minimize
+\[
+ \Psi=\sum_\gamma(X_\gamma-M/D_{\rm arr})^2
+ +\frac{M\Delta}{\beta}
+   \sum_{i=0}^{a-1}\sum_{g=1}^r(Y_{i,g}-\beta/r)^2,
+\]
+omitting the second term if $\beta=0$.  At most $2M\Delta$ ordered edge
+pairs share an endpoint.  Terminal hosts are distinct, so the sum of
+terminal-load variances in each coordinate is at most $\beta$.
+Consequently $\mathbb E\Psi\le(a+2)M\Delta$.  The resulting labels satisfy
+\[
+ X_\gamma\le M/D_{\rm arr}+\sqrt{(a+2)M\Delta},\qquad
+ Y_{i,g}\le\beta/r+\sqrt{(a+2)\beta}.
+\]
+The displayed second inequality follows from
+$\sqrt{c\beta}\le\beta/r+rc/4$.
+
+Pad every pair-label class to a common multiple of $L$.  Its padded
+size is at most $3M/D_{\rm arr}$.  Group unordered symbol pairs
+coordinatewise and use the bits of a slot number for their orientations,
+exactly as in the original packing proof.  There are at most $3M/L$
+packets.  Each symbol occupies a fraction $1/r$ of the padded labels
+on either side, so at most $3M/r$ real ports on either side belong to
+one group.  The construction is polynomial: in particular the first
+packing inequality bounds $r^a$ by a polynomial in $M$.
+
+For completeness, the remaining identities are independent of the
+alphabet size.  Take a monic $f(U)$ of degree $\kappa$ irreducible
+modulo two, with $2^\kappa\ge M(2L-1)+1$, and put
+$\mathcal O=\mathbb Z_{(2)}[U]/(f)$ and
+$\mathcal K=\mathbb Q[U]/(f)$.  Work with a nilpotent variable $z$ modulo
+$z^\ell$.  Every tensor retains its immutable creation-time canonical
+coordinate representatives.  For
+\[
+ C(T)=\prod_{s=-L}^{L-1}(T-s),\qquad
+ W_{xy}(T)=\frac{C(T)}{C'(0)(T-(y-x))},\qquad \alpha=2^{a+1},
+\]
+the deformed contraction $F_\eta(T)$, for a terminal assignment $\eta$,
+has degree at most $M(2L-1)$, satisfies $F_\eta(0)=Z(\eta)$, and has
+integral local coordinates $F_\eta(t+\alpha w)$.  Tapered Hermite
+recovery and residue-distinct interpolation from \cite{openai} express
+$Z(\eta)$ modulo $2^\varpi$ as a linear combination of these values.
+The coefficients $c_{t,\zeta}\in\mathcal K$ are independent of $\eta$ and
+satisfy
+\[
+ v_2(c_{t,\zeta})\ge-6hD_t-4M(a+1).
+\]
+Thus the precision $\varpi_t$ stated above is sufficient.
+
+At coordinate $i=v_2(t)$, a packet involves only its two symbols,
+regardless of $r$.  Splitting crossing columns into tiles modulo
+$2^{i+1}$ gives at most
+$(3M/L)2^{i+1}=6M/D_t$ mode variables of each positive weight.
+A weight-$j$ mode coefficient is divisible by $2^j$.  Only exponent
+vectors $\boldsymbol\gamma$ with
+$\sum j\gamma_j<\varpi_t$ survive.  The weighted partition estimate
+in \cite{openai} therefore gives the asserted mode count.
+Coefficient extraction factors over groups: old vertices of a group
+form one side of its child graph, and packet tensors form the other.
+There are at most $6M/r$ real ports in that child.  Each old internal
+edge contributes its two endpoint incidences across the children,
+whereas each terminal stays on its unique host.  New packet degrees
+are at most $2L$; their entries are evaluated directly in
+$\exp O(L\log(M+\varpi_t+\kappa+\ell))$ time and polynomial space.
+These observations prove the identity and every claimed invariant.
+\end{proof}
+
+\begin{theorem}[A parametric one-step bound]
+\label{thm:con-parametric}
+Fix $A>0$ and let $2\le m\le(\log b)^A$.  Consider the separator
+networks of \cite{lzr}, or any networks with the same structural
+properties: an arithmetic core of $O(S)$ edges, $S=\Theta(mb)$,
+degree at most $S^{9/10}$, $\beta=\Theta(b)$ distinct single-terminal
+hosts, and $O(m)$ lookup vertices of degree $O(b/m)$.  Suppose
+$P_0\le S$, $\ell=O(m)$, the graph has polynomially many vertices,
+and primitive entries are evaluable in polynomial time and space in
+$S+\mathcal L$, where $\mathcal L$ is their description length.
+Its contraction can be computed in polynomial space in $S+\mathcal L$
+and time
+\[
+ (S+\mathcal L)^{O(1)}
+ 2^{O\left(
+ bm\sqrt{\frac{\log m}{\log b}}
+ +\frac bm+\frac b{\sqrt{\log m}}+m^2\log b
+ \right)}.
+\]
+The implicit constants can depend on $A$ and the fixed structural
+constants, but not on $b$ or $m$.
+\end{theorem}
+
+\begin{proof}
+Increase the budget $S$ by a fixed factor if necessary.  Add disconnected
+edges with both endpoint tensors equal to the indicator of bit zero
+until the core has exactly $M=S$ edges.  Each added component contracts
+to one and has degree one, so this padding preserves the answer and
+the terminal structure.
+
+Put $\lambda=\lceil\log S\rceil$.  Let $r$ be the smallest power of two
+at least $64m^2$, and choose
+\[
+ u=\left\lfloor\frac{\lambda}{1024\log r}\right\rfloor,
+ \qquad a=2u,\qquad L=2^a,\qquad\kappa=4\lambda.
+\]
+For sufficiently large $b$, $u=\Theta(\log b/\log m)$.  Also
+$D_{\rm arr}^{\,2}=r^{8u}\le2^{\lambda/128}\le(2S)^{1/128}$, so
+\[
+ (a+2)D_{\rm arr}^{\,2}S^{9/10}
+ =O(\log S)S^{9/10+1/128}=o(S).
+\]
+The other packing conditions hold since $LD_{\rm arr}\le(2S)^{1/200}$
+and $2L\le S^{9/10}$.  The field has sufficiently many interpolation
+points.  Furthermore, $D_t\ge2^u$ dominates $ua$, and hence
+\[
+ \varpi_t=O(MD_t/u).
+\]
+Lemma~\ref{thm:con-groups} gives a single expansion with
+\[
+ \log_2\#\{\text{terms}\}
+ =O\left(S\sqrt{\frac{\log m}{\log S}}+\log S\right).
+\]
+The polynomial number of node and interpolation choices is included.
+
+Every child has $O(S/r)=O(b/m)$ internal edges.  With its terminals
+pinned, evaluate its canonical contraction by direct enumeration.
+Packet entries cost $\exp O(L\log S)$, and
+$L\log S=o(S/m^2)$ uniformly in the stipulated range of $m$.
+Thus each stopped entry costs $(S+\mathcal L)^{O(1)}2^{O(b/m)}$
+time and polynomial space.  No continuation at an inherited recursive
+depth is needed.  Its terminal degree is at most
+\[
+ \beta/r+\sqrt{(a+2)\beta}=O(\beta/m),
+\]
+because $m^2(a+2)=o(\beta)$.  Reattaching the lookups gives a bipartite
+residual graph with $\beta$ edges, $n=O(m^2)$ vertices, and maximum
+degree $O(\beta/m)$.
+
+Here are explicit precision and reconstruction bounds.  After a further
+fixed rescaling of $S$ we can take
+\[
+ \varpi_{\max}=48S^2(\lambda+1),\qquad
+ Q=64S^2(\lambda+1).
+\]
+They bound all child creation precisions and the negatives of all
+coefficient valuations, respectively.  Indeed $h\le4S$, $D_t\le L\le S$,
+and $a\le\lambda$.  Each complete mode sum is integral at its required
+precision; individual expanded terms need not be integral.
+
+Expand the unreduced canonical $U,z$ coordinate polynomial of each
+residual tensor in base $2^{h_{\rm dig}}$, where
+$h_{\rm dig}=\lfloor\beta/(n+1)\rfloor\ge1$.  There are
+$J=\lceil\varpi_{\max}/h_{\rm dig}\rceil=S^{O(1)}$ digits and at most
+\[
+ J^n=2^{O(m^2\log S)}
+\]
+digit tuples.  For each tuple set
+\[
+ K_0=n(\kappa-1)+1,\qquad \ell'=K_0\ell=O(m^3\log S)=o(\beta),
+\]
+and encode $U^iz^j$ as $W^{i+K_0j}$ before reducing modulo $f(U)$.
+Product $U$-degrees are below $K_0$, so there is no aliasing; discarded
+$z$-degrees map beyond $W^{\ell'}$.  Nonnegative digit coefficients
+permit exact recovery at precision
+\[
+ P'=\beta+nh_{\rm dig}+n\lceil\log(\kappa\ell)\rceil+2=O(\beta).
+\]
+Indeed the sum of coefficients for one edge assignment is below
+$(\kappa\ell)^n2^{nh_{\rm dig}}$, and there are $2^\beta$ assignments.
+
+The degree-sensitive scalar contraction lemma of \cite[Lemma~5.2]{lzr}
+therefore applies with parameter at least a constant times $\log m$.
+Its original-entry cost is the direct evaluator above, entering only
+multiplicatively.  Decode exact coefficients, reduce by the monic
+$f(U)$, and sum the digit contributions.  All resulting integer
+coordinates have polynomially many bits in $S$.  Finally accumulate
+the expanded terms after multiplying their coefficients by $2^Q$,
+modulo $2^{P_0+Q}$.  Odd coordinate denominators are invertible there.
+The complete sum is integral, so exact division of the canonical
+accumulator by $2^Q$ returns the required residue modulo $2^{P_0}$.
+All coefficient descriptions and rational arithmetic have polynomial
+bit length.  Streaming terms, digit tuples, and internal assignments
+gives polynomial space.  Multiplying the enumerations adds precisely
+the exponents displayed in the theorem.  A fixed finite range of small
+$b$ is handled by direct summation.
+\end{proof}
+
+\begin{corollary}[Improved space at the original time bound]
+\label{thm:con-space}
+\label{cor:con-space}
+Under the premise of \cite{lzr}, its discrete-logarithm algorithms admit
+the parameter-dependent bounds
+\[
+ \log_2 T(b)=O\left(\frac bm+
+ bm\sqrt{\frac{\log m}{\log b}}+
+ \frac b{\sqrt{\log m}}+m^2\log b\right),\qquad
+ \operatorname{Space}(b)=2^{O(b/m)}\operatorname{poly}(b).
+\]
+In particular, choosing
+$m=\Theta(\sqrt{\log b}/\log\log b)$ yields
+\[
+ \boxed{\displaystyle
+ T(b)=2^{O(b/\sqrt{\log\log b})},\qquad
+ \operatorname{Space}(b)=
+ 2^{O(b\log\log b/\sqrt{\log b})}.}
+\]
+\end{corollary}
+
+\begin{proof}
+The factor-base argument of \cite{lzr} permits any fixed polylogarithmic
+$m$; its time is $2^{O(b/m+mb/\sqrt{\log b})}$ and its explicit tables
+have description length $2^{O(b/m)}\operatorname{poly}(b)$.
+The number of coset updates and their linear algebra are polynomial
+in the table size and $b$.  Apply Theorem~\ref{thm:con-parametric} to
+each separator call.  The chosen $m$ has
+$\log m=\Theta(\log\log b)$ and balances the core-expansion term with
+the residual-contraction term.  All remaining terms are smaller.
+The space exponent improves strictly because
+$\log\log b/(\log b)^{1/4}\to0$.
+\end{proof}
+
+
+\section{Deterministic finite abelian presentations}
+\label{sec:pres}
+
+The dense factor-base theorem of \cite{lzr} applies to the whole group
+$E(\mathbb F_p)$ without a prime-order hypothesis.  Cyclicity enters only
+when the paper assigns scalar logarithms to the factor-base elements.
+We replace that scalar table by a finite abelian presentation.  The
+algebraic completeness statement below is unconditional; its efficient
+separation oracle uses the contraction construction of \cite{openai}.
+Earlier work already treats arbitrary elliptic-curve group orders by
+randomized methods \cite{kaarelson}; the extension here is deterministic
+presentation recovery with reusable coordinates.
+
+\subsection{A complete system of short relations}
+
+Let $A_1,\ldots,A_N$ be an indexed generating list of a finite abelian
+group $G$, allowing repeated elements, and put
+\[
+ \pi:\mathbb Z^N\longrightarrow G,\qquad \pi(e_j)=A_j.
+\]
+Trivial groups may be handled directly; throughout the argument take
+$N\ge1$ and, for the algorithmic statements, $M=|G|\ge2$.
+Let $\mathcal D\subseteq\mathbb Z^N$ satisfy $\pi(\mathcal D)=G$.
+For the factor bases, $\mathcal D$ is the set of incidence vectors of
+block-respecting tuples containing two elements of each of the $m$
+blocks.  Thus every vector in $\mathcal D$ is nonnegative and has
+$\ell^1$-norm $w=2m$.
+
+\begin{theorem}[Universal translation presentation]
+\label{thm:pres-short}
+Define the integer relation lattice
+\[
+ R=\left\langle v-u-e_j:
+ u,v\in\mathcal D,\ \pi(v)=\pi(u)+A_j,\ 1\le j\le N
+ \right\rangle_{\mathbb Z}.
+\]
+Then $R=\ker\pi$.  In the block-decomposition setting, these generators
+have $\ell^1$-norm at most $2w+1=4m+1$.
+\end{theorem}
+
+\begin{proof}
+Every displayed relation belongs to $\ker\pi$, giving a surjection
+$\bar\pi:H=\mathbb Z^N/R\longrightarrow G$.
+For $g\in G$, choose $u\in\mathcal D$ with $\pi(u)=g$ and set
+$f(g)=[u]\in H$.  If $u'$ is another such choice, fix any $j$ and choose
+$v\in\mathcal D$ above $g+A_j$.  The two translation relations give
+$[v]-[u]=[e_j]=[v]-[u']$, proving that $f$ is well-defined.
+They also give
+\[
+ f(g+A_j)=f(g)+[e_j].
+\]
+Iterating this identity in both directions yields
+$f(\pi(z))=f(0)+[z]$ for every $z\in\mathbb Z^N$.
+For any $u\in\mathcal D$, the definition gives $f(\pi(u))=[u]$;
+therefore $f(0)=0$.  Consequently $f\bar\pi=\mathrm{id}_H$ and
+$\bar\pi f=\mathrm{id}_G$.  The norm bound follows from the triangle
+inequality.
+\end{proof}
+
+No initial consistency or normalization equations are needed for this
+theorem.  The translation relations themselves force normalization at
+the identity.
+
+\subsection{Recovering the presentation by exact separation}
+
+Suppose $M=|G|$ is known.  Maintain a full-rank lattice
+\begin{equation}
+ \label{eq:pres-invariant}
+ M\mathbb Z^N\subseteq L\subseteq\ker\pi.
+\end{equation}
+The finite quotient $H_L=\mathbb Z^N/L$ surjects onto $G$.
+Start with $L=M\mathbb Z^N$, or use the compression initialization in
+Proposition~\ref{prop:compression}.  Write a Smith decomposition as
+\[
+ H_L\cong\bigoplus_{\alpha=1}^{s}\mathbb Z/q_\alpha\mathbb Z,
+ \qquad q_\alpha\ge2.
+\]
+Since $M$ annihilates $H_L$, every $q_\alpha$ divides $M$.
+Let $y_{\alpha,i}$ be the canonical residue of the $\alpha$-coordinate
+of $[e_i]$.  All these labels have at most $\lceil\log_2M\rceil$ bits.
+
+For each pair $(\alpha,j)$, seek $u,v\in\mathcal D$ such that
+\begin{equation}
+ \label{eq:pres-violation}
+ \pi(v)=\pi(u)+A_j,
+ \qquad
+ \sum_i(v_i-u_i)y_{\alpha,i}
+ \not\equiv y_{\alpha,j}\pmod{q_\alpha}.
+\end{equation}
+A nonzero relation class in $H_L$ is nonzero in at least one Smith
+coordinate.  Theorem~\ref{thm:pres-short} therefore guarantees a
+violation whenever $L\ne\ker\pi$.
+
+\begin{lemma}[Shifted positive separator]
+\label{lem:pres-filter}
+Let $q\ge2$, $0\le c<q$, and $|d|\le w(q-1)$.  Then
+\[
+ Q_{q,c}(d)=\prod_{h=-w}^{w}(d-c-hq)^2
+\]
+is nonnegative and vanishes exactly when $d\equiv c\pmod q$.
+Its degree is $4w+2$, and every linear factor has magnitude less than
+$(2w+1)q+2$ on this range.
+\end{lemma}
+
+\begin{proof}
+If $d-c=hq$, then
+$-(w+1)q<d-c<wq$, so the integer $h$ lies in $[-w,w]$.
+The converse and nonnegativity follow from the squared factors.
+Finally,
+$|d-c-hq|\le w(q-1)+(q-1)+wq<(2w+1)q+2$.
+\end{proof}
+
+Expand $Q_{q,c}$ in the integer Newton--binomial basis.  For tuples
+representing $u,v$, the product of the lookup series
+$(1+z)^{\pm y_{\alpha,i}}$ supplies the required binomial moments of
+$d=\sum_i(v_i-u_i)y_{\alpha,i}$.  Integer binomial coefficients are
+computed before reduction, including for negative exponents.
+If the native addresses have $k$ bits, there are at most $2^{4mk}$
+tuple pairs.  Thus precision
+\[
+ P_0=2+4mk+(4w+2)
+       \left\lceil\log_2\bigl((2w+1)M+2\bigr)\right\rceil
+\]
+recovers the nonnegative witness sum exactly.  A positive sum permits
+ordinary prefix extraction of a violating pair.
+
+For one separator call, $A_j$, $q_\alpha$, and $y_{\alpha,j}$ are
+constants.  The network therefore has the same $4m$ lookup tensors and
+the same boundary arity as in \cite{lzr}; the shifted filter adds no
+lookup wires.  Its degree and precision remain $O(m)$ and $O(m\log M)$.
+
+\begin{proposition}[Presentation learning and certificate]
+\label{prop:pres-learning}
+Given the universal decomposition and the preceding separator, the
+full lattice $\ker\pi$ can be recovered deterministically with a
+polynomial overhead in $N$ and $\log M$ over the separator cost.
+The exact stopping certificate is
+\[
+ \boxed{[\mathbb Z^N:L]=M.}
+\]
+There are at most $N\log_2M$ strict updates from $M\mathbb Z^N$,
+or at most $N\log_2(w+1)$ with Proposition~\ref{prop:compression}.
+\end{proposition}
+
+\begin{proof}
+If the index is greater than $M$, scan the at most $N^2$ pairs
+$(\alpha,j)$ until the separator finds a violation.  Adjoin its
+relation $r=v-u-e_j$ by replacing $L$ with $L+\mathbb Zr$ and computing
+HNF.  This preserves \eqref{eq:pres-invariant}.  Since $r\notin L$,
+\[
+ [\mathbb Z^N:L+\mathbb Zr]
+ =\frac{[\mathbb Z^N:L]}{\operatorname{ord}_{H_L}(r+L)}
+ \le\frac{[\mathbb Z^N:L]}2.
+\]
+The initial index bounds give the update counts.  At index $M$, the
+surjection $H_L\to G$ is an isomorphism, proving the certificate.
+HNF, Smith forms with transformations, and the coordinate scans use
+polynomial bit complexity in $N,\log M$; precision is controlled by
+$q_\alpha\mid M$, not by the potentially much larger index of $L$.
+\end{proof}
+
+The construction requires gcd and integer normal-form computations,
+but no factorization of $M$.
+
+\subsection{Whole elliptic-curve groups and reusable coordinates}
+
+\begin{corollary}[Arbitrary elliptic-curve groups]
+\label{cor:pres-ec}
+Assume the contraction construction used in \cite{lzr,openai}.
+For every nonsingular elliptic curve $E/\mathbb F_p$, $p>3$, the entire
+finite abelian group $E(\mathbb F_p)$ has a deterministically computable
+explicit presentation and invariant-factor coordinate system.
+The preprocessing time is
+\[
+ 2^{O(b/\sqrt{\log\log b})},\qquad b=\lceil\log_2p\rceil.
+\]
+Using Corollary~\ref{cor:con-space}, its space is
+\[
+ 2^{O(b\log\log b/\sqrt{\log b})}.
+\]
+No prime-order or cyclicity assumption is required.
+\end{corollary}
+
+\begin{proof}
+Schoof counting supplies $M$.  The dense factor bases of \cite{lzr}
+have universal $2m$-term decomposition, so their indexed union
+generates $G$.  Proposition~\ref{prop:pres-learning} applies using the
+shifted separator above.  The factor-base size is
+$N=2^{O(b/m)}\operatorname{poly}(b)$, and every additional normal-form
+and scanning cost is polynomial in $N,b$.  These costs fit the time
+and space bounds of Corollary~\ref{cor:con-space}.
+\end{proof}
+
+The Smith transformations also give actual group generators: map the
+inverse images of the standard Smith basis vectors through $\pi$,
+using scalar multiplication with coefficients reduced modulo $M$.
+Store the coordinates of all factor-base elements.  A new point's
+universal decomposition then computes its coordinates in
+\begin{equation}
+ \label{eq:pres-query}
+ 2^{O(b/m+mb/\sqrt{\log b})}
+\end{equation}
+time.  The original $m\asymp(\log b)^{1/4}$ gives the faster query
+exponent $b/(\log b)^{1/4}$.  The space-improving choice
+$m\asymp\sqrt{\log b}/\log\log b$ gives query exponent
+$b/\log\log b$.  These are different storage--query tradeoffs.
+
+For arbitrary $P,Q$, write their coordinates as $p_i,q_i$ modulo the
+invariant factors $d_i$.  Solve
+$p_i x\equiv q_i\pmod{d_i}$ for every $i$.
+Put $g_i=\gcd(p_i,d_i)$.  Membership fails if $g_i\nmid q_i$;
+otherwise reduce to
+\[
+ x\equiv(q_i/g_i)(p_i/g_i)^{-1}\pmod{d_i/g_i}.
+\]
+Coordinates with $d_i/g_i=1$ impose no further congruence after the divisibility check and are omitted.
+Generalized CRT detects inconsistent residues and otherwise gives
+the unique logarithm modulo
+$\operatorname{ord}(P)=\operatorname{lcm}_i(d_i/g_i)$.
+Multiple-generator membership and representation similarly reduce to
+integer linear algebra with modular constraints.
+
+For $\mathbb F_p^\times$, the same presentation algorithm produces its
+single nontrivial invariant factor $p-1$ and an explicit primitive
+element, without first factoring $p-1$.  This is an algorithmic
+simplification, not an improved primitive-root time bound.
+
+\subsection{Dense sparse encodings and fixed-degree field extensions}
+
+The argument extends to a family of finite abelian groups with
+$B\asymp\log|G|$ under the following concrete assumptions: unique
+$O(B)$-bit encodings; parsimonious validity and addition networks with
+$O(B)$ edges, degree $O(B^\gamma)$ for fixed $\gamma<9/10$, and
+polynomial-time local entries; and a partition into a fixed number of explicitly
+computable injective charts into $\mathbb F_p^d$, for fixed $d$, with
+$|G|\asymp p^d$.  Chart tests and coordinate maps must have the same
+sparse encoding properties.  The order may be given or obtained by
+exact contraction of the validity network.
+
+\begin{proposition}[Dense-chart transfer]
+\label{prop:pres-dense}
+Under these assumptions, the presentation and query conclusions above
+hold with $B$ replacing $b$.
+\end{proposition}
+
+\begin{proof}
+On each chart, use independent affine maps
+$x\mapsto Ax+c$, with $A\in\operatorname{GL}_d(\mathbb F_p)$ and
+$c\in\mathbb F_p^d$.  This action is doubly transitive on the
+$p^d$ vectors.  Selecting the first $T$ vectors in their canonical
+integer ordering gives one-point probability $T/p^d$ and pairwise
+probability $T(T-1)/(p^d(p^d-1))$.  Different charts use independent
+seeds.  Each chart contributes at most $T$ selected elements, and a
+chart tag plus the selected vector's index is an injective native
+address.  Since $|G|\asymp p^d$, the threshold choice in \cite{lzr}
+gives address width $O(B/m)$ and the same moment and coverage bounds.
+
+Prefix completion counts for the matrix seeds are not simple interval
+products: invertibility couples their entries.  Compute these counts
+by an additional exact contraction enforcing $\det A\ne0$.
+For fixed $d$, determinant, affine evaluation, and canonical-order
+comparison have $O(B)$-edge arithmetic encodings.  The valid-seed count
+and the three conditional moment counts therefore all use $O(mB)$
+edges.  Conditional expectation, universal decomposition, shifted
+separation, and Proposition~\ref{prop:pres-learning} follow with the
+same bounds.  Identity elements can occupy a separate chart, so no
+loss of density is required.
+\end{proof}
+
+In particular, this applies to $\mathbb F_{p^r}^{\times}$ and to every
+$E(\mathbb F_{p^r})$ for fixed $r$, with the field supplied by an
+irreducible defining polynomial.  A constant number of prime-field
+operations realizes each extension-field operation, preserving the
+$O(B)$ edge bound.  For odd characteristic, distinguish the two
+points over an $x$-coordinate by comparing the canonical encodings of
+$y$ and $-y$, and give the identity its own chart.  For fixed $r$,
+characteristics $2,3$ are bounded-size cases.  Fixed products and split
+tori $(\mathbb F_p^\times)^d$ also satisfy the assumptions.
+
+\begin{remark}[Scope of the transfer]
+\label{rem:pres-scope}
+Growing extension degree is not established by this argument: a naive
+polynomial-basis encoding can require $O(B\log B)$ wires, enough to
+spoil the saving.  Fixed dimension alone does not verify the hypotheses
+for arbitrary abelian varieties; explicit sparse bounded-fiber chart
+labels are still required.  Nor is a class-group application proved:
+sparse encodings and large fibers can enlarge native addresses beyond
+$O(B/m)$.  These are specific additional encoding problems, rather
+than consequences of the abstract presentation theorem.
+\end{remark}
+
+
+\section{Determinant compression over arbitrary moduli}
+\label{sec:cmp}
+
+The optional dimension estimate in Remark~3.4 of \cite{lzr} is stated for a
+prime label modulus.  The same construction controls the entire candidate
+cardinality for a composite modulus.  We first record a sharp determinant
+bound that makes this extension particularly transparent.  This is a
+derivation of the bound needed here; we make no claim of novelty for the
+matrix inequality itself.
+
+\begin{proposition}[Sharp column-sum determinant bound]
+\label{prop:cmp-determinant}
+Let $D$ be an $N\times N$ nonnegative real matrix whose $j$th column sums to
+$w_j\ge 0$, and let $a_j>w_j$.  Then
+\[
+  0<\det\bigl(\operatorname{diag}(a_1,\ldots,a_N)-D\bigr)
+   \le \prod_{j=1}^{N}a_j-\prod_{j=1}^{N}w_j.
+\]
+The upper bound is sharp.  In particular, if every column sum is $w$ and
+$a>w$, then
+\begin{equation}
+\label{eq:cmp-sharp-determinant}
+  0<\det(aI-D)\le a^N-w^N.
+\end{equation}
+Equality in the upper bound is attained when each column has its entire
+weight on one edge of a single directed $N$-cycle.
+\end{proposition}
+
+\begin{proof}
+Put $A=\operatorname{diag}(a_1,\ldots,a_N)$.  The matrix $DA^{-1}$ has
+column sums $r_j=w_j/a_j<1$, so its spectral radius is less than one.
+Consequently $\det(A-tD)$ does not vanish for $0\le t\le1$.  Since its
+value at $t=0$ is positive, $\det(A-D)>0$.
+
+For fixed column sums, the admissible matrices form a product of compact
+simplices.  The determinant is affine in each column separately.  Successively
+maximizing over the columns therefore shows that its maximum occurs at a
+matrix whose $j$th column is $w_j e_{\sigma(j)}$ for some map
+$\sigma:\{1,\ldots,N\}\to\{1,\ldots,N\}$.  This assertion also covers
+$w_j=0$, when the corresponding simplex consists of one point.
+
+The functional digraph of $\sigma$ consists of directed cycles with trees
+feeding into them.  If its cycles have vertex sets $C_1,\ldots,C_k$, the
+tree vertices contribute unit factors to $\det(I-DA^{-1})$, and each cycle
+contributes $1-\prod_{j\in C_i}r_j$.  Hence
+\[
+  \det(A-D)
+   =\left(\prod_{j=1}^{N}a_j\right)
+      \prod_{i=1}^{k}\left(1-\prod_{j\in C_i}r_j\right).
+\]
+For $0\le x_i\le1$, induction from
+$(1-x)(1-y)\le1-xy$ gives
+$\prod_i(1-x_i)\le1-\prod_i x_i$.  The product of the $r_j$ over the cycle
+vertices is at least the product over all vertices, because every omitted
+factor belongs to $[0,1)$.  Thus
+\[
+  \det(A-D)
+    \le \left(\prod_j a_j\right)
+         \left(1-\prod_{j=1}^{N}r_j\right)
+    =\prod_j a_j-\prod_j w_j.
+\]
+A single cycle using all vertices attains this value.
+\end{proof}
+
+\begin{proposition}[Compression for candidates and presentations]
+\label{prop:compression}
+Let $w\ge1$, let $D\in\mathbb Z_{\ge0}^{N\times N}$ have column sums $w$,
+and set
+\[
+  a=w+1,\qquad H=aI-D.
+\]
+For every integer $M\ge2$, if $s_1,\ldots,s_N$ are the positive Smith
+invariants of $H$, then
+\begin{align}
+\label{eq:cmp-kernel-cardinality}
+  \bigl|\ker(H^{\mathsf T}\bmod M)\bigr|
+    &=\prod_{i=1}^{N}\gcd(s_i,M),\\
+\label{eq:cmp-presentation-index}
+  [\mathbb Z^N:M\mathbb Z^N+H\mathbb Z^N]
+    &=\prod_{i=1}^{N}\gcd(s_i,M)
+      \le\det H\le (w+1)^N-w^N.
+\end{align}
+Every invariant factor of
+$\mathbb Z^N/(M\mathbb Z^N+H\mathbb Z^N)$ divides $M$.
+
+In particular, a nonempty affine candidate set contained in a translate of
+$\ker(H^{\mathsf T}\bmod M)$ admits at most
+\[
+  \left\lfloor\log_2\bigl((w+1)^N-w^N\bigr)\right\rfloor
+\]
+successive cuts that each preserve nonemptiness and reduce cardinality by
+at least a factor of two.
+
+For the presentation version, let $G$ be a finite abelian group generated
+by $A_1,\ldots,A_N$, let
+$\pi:\mathbb Z^N\twoheadrightarrow G$ send $e_j$ to $A_j$, and suppose
+$M$ annihilates $G$.  If the $j$th column of $D$ is the incidence vector
+of a $w$-term decomposition of $[w+1]A_j$, then
+\[
+  L_0=M\mathbb Z^N+H\mathbb Z^N\subseteq\ker\pi.
+\]
+Any sequence starting from $L_0$ and strictly adjoining true relations
+from $\ker\pi$ has length at most
+\begin{equation}
+\label{eq:cmp-cut-bound}
+ \left\lfloor\log_2
+       \frac{[\mathbb Z^N:L_0]}{|G|}\right\rfloor
+ \le
+ \left\lfloor\log_2
+       \frac{(w+1)^N-w^N}{|G|}\right\rfloor.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Proposition~\ref{prop:cmp-determinant} shows that $H$ is nonsingular and
+has positive determinant.  Unimodular changes of coordinates preserve
+$M\mathbb Z^N$ and are invertible modulo $M$.  Applying a Smith reduction
+of $H$ therefore identifies the quotient in
+\eqref{eq:cmp-presentation-index} with
+\[
+  \prod_{i=1}^{N}\mathbb Z/\gcd(s_i,M)\mathbb Z.
+\]
+The transpose has the same Smith invariants, and multiplication by $s_i$
+on $\mathbb Z/M\mathbb Z$ has a kernel of size $\gcd(s_i,M)$.  This proves
+both equalities.  The bound follows from
+\[
+  \prod_i\gcd(s_i,M)\le\prod_i s_i=\det H
+\]
+and \eqref{eq:cmp-sharp-determinant}.  The assertion about invariant factors
+also follows from the displayed quotient decomposition.
+
+For the group application, every column of $H$ is a true relation by the
+assumed decompositions, and $M\mathbb Z^N\subseteq\ker\pi$ because $M$
+annihilates $G$.  Thus $L_0\subseteq\ker\pi$.  Every intermediate lattice
+$L$ also lies in $\ker\pi$, so $\mathbb Z^N/L$ surjects onto $G$ and its
+index is a multiple of $|G|$.  Strictly enlarging $L$ reduces that index
+by an integer factor of at least two.  This proves
+\eqref{eq:cmp-cut-bound}; the affine-candidate assertion is the analogous
+cardinality argument.
+\end{proof}
+
+To apply this to the cyclic logarithm algorithm, retain the original
+consistency and normalization equations and add the $N$ equations
+\[
+  (w+1)y_j=\sum_i D_{ij}y_i\pmod M.
+\]
+They are satisfied by the true logarithm vector.  Constructing them needs
+one additional universal decomposition per coordinate.  The surviving
+candidate set is contained in $\ker(H^{\mathsf T}\bmod M)$, so the
+$O(N\log M)$ generic halving bound improves to $O(N\log(w+1))$.  With
+$w=2m$ this is $O(N\log m)$, uniformly for prime and composite moduli.
+This improves the number of costly separating-relation stages without
+changing their exponential scale.  The prime-modulus dimension argument
+was already observed in \cite{lzr}; the cardinality and presentation
+formulations above do not require a prime modulus.
+
+\section{Reusable preprocessing and online queries}
+\label{sec:qry}
+
+The candidate-label tables need not be reconstructed for each target.
+The separation procedure can first recover the coordinates of the factor
+base alone.  Afterwards a target is handled by the universal-decomposition
+routine, without a candidate-label separation call.  The following statement
+separates this elementary online consequence from whichever preprocessing
+contraction bound is used.
+
+\begin{proposition}[Online coordinate and discrete-log queries]
+\label{prop:qry-preprocessing}
+Suppose a finite abelian group $G$, with $\log_2|G|=O(b)$, has the
+factor-base construction and universal-decomposition routine of
+\cite{lzr} with a parameter $m=\log^{O(1)}b$, $m\ge2$.  Suppose preprocessing
+has produced an explicit coordinate isomorphism
+\[
+  \chi:G\longrightarrow
+       \prod_{i=1}^{d}\mathbb Z/n_i\mathbb Z
+\]
+on all factor-base elements, where trivial invariant factors have been
+omitted.  Let $\mathcal P_m(b)$ denote the cost of that preprocessing.
+The stored table has size
+\[
+  O(N_0b+mb),\qquad
+  N_0=O\bigl(m^2+m|G|^{1/m}\bigr).
+\]
+Thereafter the coordinates of any target $Q\in G$ can be computed in
+\begin{equation}
+\label{eq:qry-online-cost}
+  \mathcal D_m(b)
+   =\operatorname{poly}(b,m)\,
+       2^{O\left(b/m+mb/\sqrt{\log b}\right)}
+\end{equation}
+deterministic time, with polynomial workspace apart from the stored table.
+The same time bound, up to a constant factor and polynomial arithmetic,
+decides $Q\in\langle P\rangle$ for arbitrary $P,Q\in G$ and, when membership
+holds, returns the unique discrete logarithm modulo $\operatorname{ord}(P)$.
+For $K$ such queries the total time is
+\begin{equation}
+\label{eq:qry-batch-cost}
+  \mathcal P_m(b)+K\mathcal D_m(b),
+\end{equation}
+and the amortized cost per query is
+$\mathcal P_m(b)/K+\mathcal D_m(b)$.
+\end{proposition}
+
+\begin{proof}
+For a target $Q$, find a block-respecting representation
+\[
+  Q=\sum_{j=1}^{m}(A_j+B_j),\qquad A_j,B_j\in F_j.
+\]
+Then
+\[
+  \chi(Q)=\sum_{j=1}^{m}\bigl(\chi(A_j)+\chi(B_j)\bigr)
+\]
+in the stored invariant-factor coordinates.  The general-parameter bound
+in the proof of Theorem~3.1 of \cite{lzr} is
+\[
+  \operatorname{poly}(b,m)\,
+  2^{O\left(b/m+mb/\sqrt{\log(mb)}\right)}.
+\]
+Since $m=\log^{O(1)}b$, one has $\log(mb)=\Theta(\log b)$, yielding
+\eqref{eq:qry-online-cost}.  An ordinary sequential scan of the stored
+table suffices to retrieve the $2m$ coordinate vectors, and costs at most
+$\operatorname{poly}(b,m)2^{O(b/m)}$ time.  Thus no constant-time random
+access assumption is needed.
+
+The coordinate vector of one element uses $O(b)$ bits: indeed
+$\sum_i\log_2 n_i=\log_2|G|=O(b)$ and $d\le\log_2|G|$.  This proves
+the table-size assertion.  Universal decomposition has polynomial
+workspace, and the coordinate additions require only polynomial workspace
+as well.
+
+For the discrete-log query, compute
+\[
+  \chi(P)=(u_i)_i,\qquad \chi(Q)=(v_i)_i.
+\]
+For each $i$, put $d_i=\gcd(u_i,n_i)$.  The congruence
+$u_i x=v_i\pmod {n_i}$ is soluble precisely when $d_i\mid v_i$.
+If so, it specifies one residue
+\[
+  x=x_i\pmod {n_i/d_i},
+\]
+where a modulus equal to one imposes no further condition.  Combine these
+residues by the generalized Chinese remainder algorithm, testing their
+compatibility when the moduli are not coprime.  Failure of a divisibility
+or compatibility test means that $Q\notin\langle P\rangle$.  Otherwise
+the resulting residue is unique modulo
+\[
+  \operatorname{lcm}_i(n_i/d_i)=\operatorname{ord}(P).
+\]
+All these integer operations have polynomial bit complexity in $b$.
+This includes $P=0$: then every modulus is one and membership requires
+$Q=0$.  Finally, the same table is reused for each query, giving
+\eqref{eq:qry-batch-cost}.
+\end{proof}
+
+In the cyclic case it is enough to preprocess relative to one generator
+$P_0$.  The table stores $\log_{P_0}A$ for each factor-base element;
+the target coordinate need not appear in the relation-recovery stage.
+For arbitrary $P,Q$, writing $u=\log_{P_0}P$ and $v=\log_{P_0}Q$ reduces
+the query to the single congruence $ux=v\pmod {|G|}$.
+
+\subsection{Two different parameter profiles}
+\label{subsec:qry-profiles}
+
+For all sufficiently large $b$, write $L=\log_2b$ and $L_2=\log_2L$.
+The online exponent contains two competing terms, $b/m$ and $mb/\sqrt L$.
+Balancing them selects $m\asymp L^{1/4}$.  At this original choice,
+\begin{equation}
+\label{eq:qry-fast-profile}
+  \mathcal D_m(b)=2^{O(b/L^{1/4})},\qquad
+  \text{table size}=2^{O(b/L^{1/4})}.
+\end{equation}
+Combining this with the original preprocessing theorem of \cite{lzr}
+already yields one-time cost $2^{O(b/\sqrt{L_2})}$ and the faster subsequent
+query bound \eqref{eq:qry-fast-profile}.
+
+A different choice,
+\[
+  m\asymp \frac{\sqrt L}{L_2},
+\]
+uses a substantially smaller table:
+\begin{equation}
+\label{eq:qry-small-table-profile}
+  \text{table size}=2^{O(bL_2/\sqrt L)},\qquad
+  \mathcal D_m(b)=2^{O(b/L_2)}.
+\end{equation}
+Indeed $b/m\asymp bL_2/\sqrt L$ and $mb/\sqrt L\asymp b/L_2$;
+the latter dominates for sufficiently large $b$.  This is a storage-oriented
+profile, not a faster online profile: asymptotically $L^{1/4}$ grows faster
+than $L_2$, so \eqref{eq:qry-fast-profile} gives the smaller online exponent.
+Corollary~\ref{cor:con-space} establishes the required preprocessing
+bound $\mathcal P_m(b)=2^{O(b/\sqrt{L_2})}$ at this larger value of $m$.
+Equation~\eqref{eq:qry-batch-cost} combines that one-time cost with
+\eqref{eq:qry-small-table-profile}.
+
+\section{Exact finite verification of the presentation identities}
+\label{sec:cmp-verification}
+
+The companion script \texttt{verify\_presentations.py} performs exact
+integer Hermite and Smith normal form calculations on seven noncyclic
+abelian groups.  It is a sanity check of the algebraic statements, not a
+replacement for their proofs.
+
+For $G=\prod_{i=1}^{d}\mathbb Z/q_i\mathbb Z$, the script takes the
+$N=d+1$ generators $(0,e_1,\ldots,e_d)$ and all nonnegative incidence
+vectors of weight $w=\sum_i(q_i-1)$.  This set represents every element
+of $G$, since the zero generator supplies any required padding.  It forms
+every short shift relation $v-u-e_j$ satisfying
+$\pi(v)=\pi(u)+A_j$ and verifies that their integer lattice has quotient
+isomorphic to $G$.  It also constructs the Neumann matrix $H$, checks the
+Smith formula \eqref{eq:cmp-presentation-index}, and adjoins short relations
+to $M\mathbb Z^N+H\mathbb Z^N$, with $M=|G|$.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrrl}
+\hline
+$G$ & $\det H$ & Initial index & Strict cuts & Final Smith invariants\\
+\hline
+$C_2\times C_2$   & 8  & 8  & 1 & $(1,2,2)$\\
+$C_2\times C_4$   & 24 & 8  & 0 & $(1,2,4)$\\
+$C_3\times C_3$   & 18 & 9  & 0 & $(1,3,3)$\\
+$C_2^3$           & 64 & 64 & 3 & $(1,2,2,2)$\\
+$C_4\times C_4$   & 32 & 32 & 1 & $(1,4,4)$\\
+$C_2\times C_6$   & 48 & 24 & 1 & $(1,2,6)$\\
+$C_3\times C_6$   & 54 & 54 & 1 & $(1,3,6)$\\
+\hline
+\end{tabular}
+\caption{Exact presentation and compression checks.  In every row the
+final index is $|G|$; each strict cut divides the preceding index by an
+integer factor of at least two.  A Smith invariant equal to one denotes
+a trivial cyclic factor.}
+\label{tab:cmp-exact-checks}
+\end{table}
+
+The script checks these assertions directly, including divisibility of
+all successive indices and the logarithmic bound
+\eqref{eq:cmp-cut-bound}.  It requires Python and SymPy and writes the
+complete results as JSON to standard output.
+
+
+\section{What the improvement leaves open}
+\label{sec:limits}
+
+The one-step method gives a general family rather than a better order of
+growth for the one-instance time exponent.  Its two decisive terms are
+\[
+ bm\sqrt{\frac{\log m}{\log b}}
+ \quad\hbox{and}\quad
+ \frac b{\sqrt{\log m}}.
+\]
+Balancing these expressions gives
+$m\log m\asymp\sqrt{\log b}$, hence
+$\log m\asymp\log\log b$.  Within this parameter family the resulting
+scale remains $b/\sqrt{\log\log b}$.  This is a limitation of the proved
+upper-bound analysis, not a lower bound for deterministic discrete logarithms.
+
+A faster one-instance result would require an additional idea: for example,
+a cheaper way to compress the $O(mb)$-edge arithmetic core, or a separator
+that avoids the arbitrary high-arity candidate-coordinate lookups.  Merely
+increasing $m$ in the bounds proved here does not do this.
+
+The abstract presentation theorem is also not a generic-group algorithm.
+Its fast implementation relies on canonical encodings and sparse arithmetic
+and hashing networks.  A black-box group oracle cannot be substituted for
+these networks without verifying the size and degree assumptions.  No
+generic-group lower bound is contradicted.
+
+The finite HNF/SNF computations test the algebraic presentation mechanism.
+They neither implement the asymptotic tensor-contraction algorithm nor
+validate its large-parameter runtime.  The external contraction premise,
+the algorithmic extensions proved conditionally here, and these finite
+sanity checks should remain separate in subsequent development.
+
+\paragraph{Known annihilators.}
+The presentation-learning part needs only a known $O(b)$-bit annihilator
+$A$ of $G$, provided a universal decomposition set is already available.
+Initialize with $A\mathbb Z^N$ and the compression relations, so every
+Smith modulus divides $A$.  If $|G|$ is unknown, replace the determinant
+stopping test by a full scan showing that no Smith coordinate detects a
+missing translation relation.  Theorem~\ref{thm:pres-short} then implies
+$L=\ker\pi$, and the final index computes $|G|$.  The density-based
+factor-base construction still needs its own group-size data or a validity
+count; this annihilator observation concerns the presentation stage.
+Dropping the annihilator relations entirely is not justified: the remaining
+Smith moduli can have $O(N\log m)$ bits and would spoil the small separator
+precision budget.
+
+\begin{thebibliography}{9}
+\bibitem{lzr}
+S. Liu, B. Zhang, and K. Ren.
+\emph{A Deterministic Subexponential-time Algorithm for the Discrete
+Logarithm Problem}.  Manuscript dated 23 November 2026, 24 pages.
+IACR ePrint 2026/3020, \url{https://eprint.iacr.org/2026/3020}.
+Inspected author copy linked from
+\url{https://bcds.zju.edu.cn/2026/1123/c84892a3230318/page.htm}.
+
+\bibitem{openai}
+OpenAI. \emph{The Exponential Time Hypothesis is False}.
+25 October 2026.  Appendix D, especially the explicit source
+\texttt{build/quantitative-contraction.tex}.
+\url{https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}.
+
+\bibitem{kaarelson}
+K. Kaarelson. \emph{A Fast Algorithm for Elliptic-Curve Discrete Logarithms}.
+Version 2 and supporting repository.
+\url{https://github.com/kaarelkaarelson/fast-ecdlp}.
+
+\bibitem{bochum}
+Akshima, R. Bacho, Y.-H. Huang, E. Kiltz, A. Nishaburi, S. Nooripoor,
+N. Tittelbach, and E. Wiedijk.
+\emph{A Subexponential Time Algorithm for Elliptic Curve Discrete Logarithm}.
+Version 0.2, 29 October 2026.
+\url{https://github.com/bochum-crypto/subexponential-ecdl}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,165 @@
+[
+  {
+    "group": [
+      2,
+      2
+    ],
+    "order": 4,
+    "coordinates": 3,
+    "tuple_length": 2,
+    "tuple_count": 6,
+    "relation_count": 28,
+    "presentation_snf": [
+      1,
+      2,
+      2
+    ],
+    "determinant": 8,
+    "determinant_upper_bound": 27,
+    "initial_index": 8,
+    "sharp_determinant_upper_bound": 19,
+    "exact_smith_kernel_size": 8,
+    "strict_cuts": 1,
+    "final_index": 4
+  },
+  {
+    "group": [
+      2,
+      4
+    ],
+    "order": 8,
+    "coordinates": 3,
+    "tuple_length": 4,
+    "tuple_count": 15,
+    "relation_count": 92,
+    "presentation_snf": [
+      1,
+      2,
+      4
+    ],
+    "determinant": 24,
+    "determinant_upper_bound": 125,
+    "initial_index": 8,
+    "sharp_determinant_upper_bound": 61,
+    "exact_smith_kernel_size": 8,
+    "strict_cuts": 0,
+    "final_index": 8
+  },
+  {
+    "group": [
+      3,
+      3
+    ],
+    "order": 9,
+    "coordinates": 3,
+    "tuple_length": 4,
+    "tuple_count": 15,
+    "relation_count": 83,
+    "presentation_snf": [
+      1,
+      3,
+      3
+    ],
+    "determinant": 18,
+    "determinant_upper_bound": 125,
+    "initial_index": 9,
+    "sharp_determinant_upper_bound": 61,
+    "exact_smith_kernel_size": 9,
+    "strict_cuts": 0,
+    "final_index": 9
+  },
+  {
+    "group": [
+      2,
+      2,
+      2
+    ],
+    "order": 8,
+    "coordinates": 4,
+    "tuple_length": 3,
+    "tuple_count": 20,
+    "relation_count": 218,
+    "presentation_snf": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "determinant": 64,
+    "determinant_upper_bound": 256,
+    "initial_index": 64,
+    "sharp_determinant_upper_bound": 175,
+    "exact_smith_kernel_size": 64,
+    "strict_cuts": 3,
+    "final_index": 8
+  },
+  {
+    "group": [
+      4,
+      4
+    ],
+    "order": 16,
+    "coordinates": 3,
+    "tuple_length": 6,
+    "tuple_count": 28,
+    "relation_count": 168,
+    "presentation_snf": [
+      1,
+      4,
+      4
+    ],
+    "determinant": 32,
+    "determinant_upper_bound": 343,
+    "initial_index": 32,
+    "sharp_determinant_upper_bound": 127,
+    "exact_smith_kernel_size": 32,
+    "strict_cuts": 1,
+    "final_index": 16
+  },
+  {
+    "group": [
+      2,
+      6
+    ],
+    "order": 12,
+    "coordinates": 3,
+    "tuple_length": 6,
+    "tuple_count": 28,
+    "relation_count": 220,
+    "presentation_snf": [
+      1,
+      2,
+      6
+    ],
+    "determinant": 48,
+    "determinant_upper_bound": 343,
+    "initial_index": 24,
+    "sharp_determinant_upper_bound": 127,
+    "exact_smith_kernel_size": 24,
+    "strict_cuts": 1,
+    "final_index": 12
+  },
+  {
+    "group": [
+      3,
+      6
+    ],
+    "order": 18,
+    "coordinates": 3,
+    "tuple_length": 7,
+    "tuple_count": 36,
+    "relation_count": 245,
+    "presentation_snf": [
+      1,
+      3,
+      6
+    ],
+    "determinant": 54,
+    "determinant_upper_bound": 512,
+    "initial_index": 54,
+    "sharp_determinant_upper_bound": 169,
+    "exact_smith_kernel_size": 54,
+    "strict_cuts": 1,
+    "final_index": 18
+  }
+]
