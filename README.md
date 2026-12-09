@@ -156,3 +156,5 @@ external papers and contraction implementation are linked as dependencies.
 The MIT license in [LICENSE](LICENSE) applies to the verification scripts, build
 configuration, and CI configuration. It does not apply to the manuscript, PDF,
 or research notes. See the license file for its exact scope.
+
+[November manuscript and reproduction files](research/early-termination/)

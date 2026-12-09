@@ -1,0 +1,818 @@
+[
+  {
+    "t": 1,
+    "k": 1,
+    "size": 2,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2
+    ],
+    "expected_valuations": [
+      0,
+      2
+    ],
+    "determinant_valuation": 2
+  },
+  {
+    "t": 1,
+    "k": 1,
+    "size": 3,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2,
+      6
+    ],
+    "expected_valuations": [
+      0,
+      2,
+      6
+    ],
+    "determinant_valuation": 8
+  },
+  {
+    "t": 1,
+    "k": 1,
+    "size": 4,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2,
+      6,
+      8
+    ],
+    "expected_valuations": [
+      0,
+      2,
+      6,
+      8
+    ],
+    "determinant_valuation": 16
+  },
+  {
+    "t": 1,
+    "k": 1,
+    "size": 6,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16
+    ],
+    "expected_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16
+    ],
+    "determinant_valuation": 46
+  },
+  {
+    "t": 1,
+    "k": 1,
+    "size": 8,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16,
+      20,
+      22
+    ],
+    "expected_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16,
+      20,
+      22
+    ],
+    "determinant_valuation": 88
+  },
+  {
+    "t": 1,
+    "k": 1,
+    "size": 12,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16,
+      20,
+      22,
+      30,
+      32,
+      36,
+      38
+    ],
+    "expected_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16,
+      20,
+      22,
+      30,
+      32,
+      36,
+      38
+    ],
+    "determinant_valuation": 224
+  },
+  {
+    "t": 1,
+    "k": 2,
+    "size": 2,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4
+    ],
+    "expected_valuations": [
+      0,
+      4
+    ],
+    "determinant_valuation": 4
+  },
+  {
+    "t": 1,
+    "k": 2,
+    "size": 3,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4,
+      10
+    ],
+    "expected_valuations": [
+      0,
+      4,
+      10
+    ],
+    "determinant_valuation": 14
+  },
+  {
+    "t": 1,
+    "k": 2,
+    "size": 4,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4,
+      10,
+      14
+    ],
+    "expected_valuations": [
+      0,
+      4,
+      10,
+      14
+    ],
+    "determinant_valuation": 28
+  },
+  {
+    "t": 1,
+    "k": 2,
+    "size": 6,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26
+    ],
+    "expected_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26
+    ],
+    "determinant_valuation": 76
+  },
+  {
+    "t": 1,
+    "k": 2,
+    "size": 8,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26,
+      32,
+      36
+    ],
+    "expected_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26,
+      32,
+      36
+    ],
+    "determinant_valuation": 144
+  },
+  {
+    "t": 1,
+    "k": 2,
+    "size": 12,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26,
+      32,
+      36,
+      46,
+      50,
+      56,
+      60
+    ],
+    "expected_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26,
+      32,
+      36,
+      46,
+      50,
+      56,
+      60
+    ],
+    "determinant_valuation": 356
+  },
+  {
+    "t": 3,
+    "k": 1,
+    "size": 2,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2
+    ],
+    "expected_valuations": [
+      0,
+      2
+    ],
+    "determinant_valuation": 2
+  },
+  {
+    "t": 3,
+    "k": 1,
+    "size": 3,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2,
+      6
+    ],
+    "expected_valuations": [
+      0,
+      2,
+      6
+    ],
+    "determinant_valuation": 8
+  },
+  {
+    "t": 3,
+    "k": 1,
+    "size": 4,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2,
+      6,
+      8
+    ],
+    "expected_valuations": [
+      0,
+      2,
+      6,
+      8
+    ],
+    "determinant_valuation": 16
+  },
+  {
+    "t": 3,
+    "k": 1,
+    "size": 6,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16
+    ],
+    "expected_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16
+    ],
+    "determinant_valuation": 46
+  },
+  {
+    "t": 3,
+    "k": 1,
+    "size": 8,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16,
+      20,
+      22
+    ],
+    "expected_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16,
+      20,
+      22
+    ],
+    "determinant_valuation": 88
+  },
+  {
+    "t": 3,
+    "k": 1,
+    "size": 12,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16,
+      20,
+      22,
+      30,
+      32,
+      36,
+      38
+    ],
+    "expected_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16,
+      20,
+      22,
+      30,
+      32,
+      36,
+      38
+    ],
+    "determinant_valuation": 224
+  },
+  {
+    "t": 3,
+    "k": 2,
+    "size": 2,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4
+    ],
+    "expected_valuations": [
+      0,
+      4
+    ],
+    "determinant_valuation": 4
+  },
+  {
+    "t": 3,
+    "k": 2,
+    "size": 3,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4,
+      10
+    ],
+    "expected_valuations": [
+      0,
+      4,
+      10
+    ],
+    "determinant_valuation": 14
+  },
+  {
+    "t": 3,
+    "k": 2,
+    "size": 4,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4,
+      10,
+      14
+    ],
+    "expected_valuations": [
+      0,
+      4,
+      10,
+      14
+    ],
+    "determinant_valuation": 28
+  },
+  {
+    "t": 3,
+    "k": 2,
+    "size": 6,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26
+    ],
+    "expected_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26
+    ],
+    "determinant_valuation": 76
+  },
+  {
+    "t": 3,
+    "k": 2,
+    "size": 8,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26,
+      32,
+      36
+    ],
+    "expected_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26,
+      32,
+      36
+    ],
+    "determinant_valuation": 144
+  },
+  {
+    "t": 3,
+    "k": 2,
+    "size": 12,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26,
+      32,
+      36,
+      46,
+      50,
+      56,
+      60
+    ],
+    "expected_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26,
+      32,
+      36,
+      46,
+      50,
+      56,
+      60
+    ],
+    "determinant_valuation": 356
+  },
+  {
+    "t": 7,
+    "k": 1,
+    "size": 2,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2
+    ],
+    "expected_valuations": [
+      0,
+      2
+    ],
+    "determinant_valuation": 2
+  },
+  {
+    "t": 7,
+    "k": 1,
+    "size": 3,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2,
+      6
+    ],
+    "expected_valuations": [
+      0,
+      2,
+      6
+    ],
+    "determinant_valuation": 8
+  },
+  {
+    "t": 7,
+    "k": 1,
+    "size": 4,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2,
+      6,
+      8
+    ],
+    "expected_valuations": [
+      0,
+      2,
+      6,
+      8
+    ],
+    "determinant_valuation": 16
+  },
+  {
+    "t": 7,
+    "k": 1,
+    "size": 6,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16
+    ],
+    "expected_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16
+    ],
+    "determinant_valuation": 46
+  },
+  {
+    "t": 7,
+    "k": 1,
+    "size": 8,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16,
+      20,
+      22
+    ],
+    "expected_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16,
+      20,
+      22
+    ],
+    "determinant_valuation": 88
+  },
+  {
+    "t": 7,
+    "k": 1,
+    "size": 12,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16,
+      20,
+      22,
+      30,
+      32,
+      36,
+      38
+    ],
+    "expected_valuations": [
+      0,
+      2,
+      6,
+      8,
+      14,
+      16,
+      20,
+      22,
+      30,
+      32,
+      36,
+      38
+    ],
+    "determinant_valuation": 224
+  },
+  {
+    "t": 7,
+    "k": 2,
+    "size": 2,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4
+    ],
+    "expected_valuations": [
+      0,
+      4
+    ],
+    "determinant_valuation": 4
+  },
+  {
+    "t": 7,
+    "k": 2,
+    "size": 3,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4,
+      10
+    ],
+    "expected_valuations": [
+      0,
+      4,
+      10
+    ],
+    "determinant_valuation": 14
+  },
+  {
+    "t": 7,
+    "k": 2,
+    "size": 4,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4,
+      10,
+      14
+    ],
+    "expected_valuations": [
+      0,
+      4,
+      10,
+      14
+    ],
+    "determinant_valuation": 28
+  },
+  {
+    "t": 7,
+    "k": 2,
+    "size": 6,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26
+    ],
+    "expected_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26
+    ],
+    "determinant_valuation": 76
+  },
+  {
+    "t": 7,
+    "k": 2,
+    "size": 8,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26,
+      32,
+      36
+    ],
+    "expected_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26,
+      32,
+      36
+    ],
+    "determinant_valuation": 144
+  },
+  {
+    "t": 7,
+    "k": 2,
+    "size": 12,
+    "ldu_identity": true,
+    "smith_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26,
+      32,
+      36,
+      46,
+      50,
+      56,
+      60
+    ],
+    "expected_valuations": [
+      0,
+      4,
+      10,
+      14,
+      22,
+      26,
+      32,
+      36,
+      46,
+      50,
+      56,
+      60
+    ],
+    "determinant_valuation": 356
+  }
+]

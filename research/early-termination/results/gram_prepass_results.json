@@ -1,0 +1,287 @@
+{
+  "scope": "Exact composition-family checks; no universal success or probability claim.",
+  "stage_order": [
+    "compression",
+    "unweighted_gram",
+    "relation_coordinate_pins",
+    "input_and_shift_pins"
+  ],
+  "cases": [
+    {
+      "group": [
+        2,
+        2
+      ],
+      "order": 4,
+      "coordinates": 3,
+      "tuple_length": 2,
+      "tuple_count": 6,
+      "relation_count": 28,
+      "compression_determinant": 8,
+      "initial_index": 8,
+      "separate_two_multiplier_baseline_index": 4,
+      "with_unweighted_gram": 8,
+      "with_relation_coordinate_pins": 8,
+      "with_input_and_shift_pins": 4,
+      "useful_relation_pins": [],
+      "useful_input_pins": [
+        {
+          "predicate": [
+            "shift-u",
+            0,
+            0,
+            0
+          ],
+          "index": 4
+        }
+      ],
+      "final_smith_invariants": [
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "group": [
+        2,
+        4
+      ],
+      "order": 8,
+      "coordinates": 3,
+      "tuple_length": 4,
+      "tuple_count": 15,
+      "relation_count": 92,
+      "compression_determinant": 24,
+      "initial_index": 8,
+      "separate_two_multiplier_baseline_index": 8,
+      "with_unweighted_gram": 8,
+      "with_relation_coordinate_pins": 8,
+      "with_input_and_shift_pins": 8,
+      "useful_relation_pins": [],
+      "useful_input_pins": [],
+      "final_smith_invariants": [
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "group": [
+        3,
+        3
+      ],
+      "order": 9,
+      "coordinates": 3,
+      "tuple_length": 4,
+      "tuple_count": 15,
+      "relation_count": 83,
+      "compression_determinant": 18,
+      "initial_index": 9,
+      "separate_two_multiplier_baseline_index": 9,
+      "with_unweighted_gram": 9,
+      "with_relation_coordinate_pins": 9,
+      "with_input_and_shift_pins": 9,
+      "useful_relation_pins": [],
+      "useful_input_pins": [],
+      "final_smith_invariants": [
+        1,
+        3,
+        3
+      ]
+    },
+    {
+      "group": [
+        2,
+        2,
+        2
+      ],
+      "order": 8,
+      "coordinates": 4,
+      "tuple_length": 3,
+      "tuple_count": 20,
+      "relation_count": 218,
+      "compression_determinant": 64,
+      "initial_index": 64,
+      "separate_two_multiplier_baseline_index": 32,
+      "with_unweighted_gram": 32,
+      "with_relation_coordinate_pins": 8,
+      "with_input_and_shift_pins": 8,
+      "useful_relation_pins": [
+        {
+          "coordinate": 0,
+          "value": -3,
+          "index": 16
+        },
+        {
+          "coordinate": 1,
+          "value": -4,
+          "index": 8
+        }
+      ],
+      "useful_input_pins": [],
+      "final_smith_invariants": [
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "group": [
+        4,
+        4
+      ],
+      "order": 16,
+      "coordinates": 3,
+      "tuple_length": 6,
+      "tuple_count": 28,
+      "relation_count": 168,
+      "compression_determinant": 32,
+      "initial_index": 32,
+      "separate_two_multiplier_baseline_index": 16,
+      "with_unweighted_gram": 32,
+      "with_relation_coordinate_pins": 16,
+      "with_input_and_shift_pins": 16,
+      "useful_relation_pins": [
+        {
+          "coordinate": 1,
+          "value": -4,
+          "index": 16
+        }
+      ],
+      "useful_input_pins": [],
+      "final_smith_invariants": [
+        1,
+        4,
+        4
+      ]
+    },
+    {
+      "group": [
+        2,
+        6
+      ],
+      "order": 12,
+      "coordinates": 3,
+      "tuple_length": 6,
+      "tuple_count": 28,
+      "relation_count": 220,
+      "compression_determinant": 48,
+      "initial_index": 24,
+      "separate_two_multiplier_baseline_index": 12,
+      "with_unweighted_gram": 12,
+      "with_relation_coordinate_pins": 12,
+      "with_input_and_shift_pins": 12,
+      "useful_relation_pins": [],
+      "useful_input_pins": [],
+      "final_smith_invariants": [
+        1,
+        2,
+        6
+      ]
+    },
+    {
+      "group": [
+        3,
+        6
+      ],
+      "order": 18,
+      "coordinates": 3,
+      "tuple_length": 7,
+      "tuple_count": 36,
+      "relation_count": 245,
+      "compression_determinant": 54,
+      "initial_index": 54,
+      "separate_two_multiplier_baseline_index": 18,
+      "with_unweighted_gram": 18,
+      "with_relation_coordinate_pins": 18,
+      "with_input_and_shift_pins": 18,
+      "useful_relation_pins": [],
+      "useful_input_pins": [],
+      "final_smith_invariants": [
+        1,
+        3,
+        6
+      ]
+    }
+  ],
+  "abstract_gram_collision": {
+    "first_relation_matrix": [
+      [
+        1,
+        2
+      ],
+      [
+        -2,
+        1
+      ]
+    ],
+    "second_relation_matrix": [
+      [
+        1,
+        -2
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "common_gram": [
+      [
+        5,
+        0
+      ],
+      [
+        0,
+        5
+      ]
+    ],
+    "first_column_hnf": [
+      [
+        5,
+        2
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "second_column_hnf": [
+      [
+        5,
+        3
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "scope": "Abstract integer Gram ambiguity; not a counterexample to the native factor-base family."
+  },
+  "full_block_failure": {
+    "group": "C3",
+    "blocks": 4,
+    "all_blocks": "G",
+    "coordinates": 12,
+    "one_multiplier_index": 177147,
+    "two_multiplier_index": 9,
+    "true_index": 3,
+    "two_multiplier_smith": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      3,
+      3
+    ],
+    "gram_entry_divisibility": 27,
+    "divisibility_status": "Proved by the free-block argument in the addendum; not enumerated here.",
+    "scope": "Full-group blocks outside the proper-small-native regime; the specified normalization choices."
+  }
+}

@@ -1,0 +1,244 @@
+{
+  "date": "2026-11-27",
+  "scope": "Abstract proper subsets of additive cyclic prime-order groups, not instantiated affine elliptic-curve factor bases.",
+  "arithmetic": "Exact modulo the stated prime; NumPy int64 arrays plus Python integer row reduction.",
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "proper_block_gram_suite": {
+    "random_seed": 2732026,
+    "candidates": 400,
+    "retained_density_greater_than_half": 393,
+    "density_at_least_7_over_8": 190,
+    "full_m_fold_support": 162,
+    "full_rank_N_minus_1": 393,
+    "initial_compression_rank_incomplete": 200,
+    "initial_incomplete_rank": 1,
+    "relation_coordinate_pins_needed": false,
+    "family": "G_j, G_{u_k=t}, G_{j,u_k=t}; u_k in {0,1,2} is the count in both slots of its block. Optional r/v pin family also checked.",
+    "parameters": [
+      {
+        "prime": 5,
+        "blocks": 2,
+        "allowed_block_sizes": [
+          2,
+          3,
+          4
+        ],
+        "attempted": 100,
+        "retained": 100,
+        "density_at_least_7_over_8": 70,
+        "full_m_fold_support": 70
+      },
+      {
+        "prime": 7,
+        "blocks": 3,
+        "allowed_block_sizes": [
+          2,
+          3
+        ],
+        "attempted": 100,
+        "retained": 100,
+        "density_at_least_7_over_8": 72,
+        "full_m_fold_support": 72
+      },
+      {
+        "prime": 11,
+        "blocks": 2,
+        "allowed_block_sizes": [
+          3,
+          4
+        ],
+        "attempted": 50,
+        "retained": 49,
+        "density_at_least_7_over_8": 13,
+        "full_m_fold_support": 3
+      },
+      {
+        "prime": 11,
+        "blocks": 3,
+        "allowed_block_sizes": [
+          2,
+          3
+        ],
+        "attempted": 50,
+        "retained": 49,
+        "density_at_least_7_over_8": 24,
+        "full_m_fold_support": 12
+      },
+      {
+        "prime": 13,
+        "blocks": 2,
+        "allowed_block_sizes": [
+          3,
+          4
+        ],
+        "attempted": 50,
+        "retained": 48,
+        "density_at_least_7_over_8": 2,
+        "full_m_fold_support": 0
+      },
+      {
+        "prime": 13,
+        "blocks": 3,
+        "allowed_block_sizes": [
+          2,
+          3
+        ],
+        "attempted": 50,
+        "retained": 47,
+        "density_at_least_7_over_8": 9,
+        "full_m_fold_support": 5
+      }
+    ]
+  },
+  "additional_mean_checks": {
+    "random_seed": 10,
+    "retained_cases": 40,
+    "parameters": [
+      {
+        "prime": 5,
+        "blocks": 2,
+        "sizes": [
+          2,
+          3,
+          4
+        ],
+        "trials": 10
+      },
+      {
+        "prime": 7,
+        "blocks": 3,
+        "sizes": [
+          2,
+          3
+        ],
+        "trials": 10
+      },
+      {
+        "prime": 11,
+        "blocks": 2,
+        "sizes": [
+          3,
+          4
+        ],
+        "trials": 10
+      },
+      {
+        "prime": 13,
+        "blocks": 3,
+        "sizes": [
+          2,
+          3
+        ],
+        "trials": 10
+      }
+    ],
+    "full_rank_cases": 40,
+    "note": "These 40 first-moment cases are separate from the 393 Gram suite."
+  },
+  "complement_resonance_mean_checks": [
+    {
+      "prime": 7,
+      "blocks": 2,
+      "all_F_i": "{1,...,p-1}",
+      "N": 12,
+      "rank": 11,
+      "families_needed": "Unpinned shifts and u_(block0,value1)=0 only"
+    },
+    {
+      "prime": 11,
+      "blocks": 3,
+      "all_F_i": "{1,...,p-1}",
+      "N": 30,
+      "rank": 29,
+      "families_needed": "Unpinned shifts and u_(block0,value1)=0 only"
+    },
+    {
+      "prime": 19,
+      "blocks": 5,
+      "all_F_i": "{1,...,p-1}",
+      "N": 90,
+      "rank": 89,
+      "families_needed": "Unpinned shifts and u_(block0,value1)=0 only"
+    },
+    {
+      "prime": 23,
+      "blocks": 6,
+      "all_F_i": "{1,...,p-1}",
+      "N": 132,
+      "rank": 131,
+      "families_needed": "Unpinned shifts and u_(block0,value1)=0 only"
+    },
+    {
+      "prime": 31,
+      "blocks": 8,
+      "all_F_i": "{1,...,p-1}",
+      "N": 240,
+      "rank": 239,
+      "families_needed": "Unpinned shifts and u_(block0,value1)=0 only"
+    }
+  ],
+  "telescoping_mean_check": {
+    "prime": 11,
+    "blocks": [
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        3,
+        6
+      ],
+      [
+        0,
+        7,
+        9
+      ],
+      [
+        0,
+        5,
+        10
+      ],
+      [
+        0,
+        4,
+        8
+      ]
+    ],
+    "m_fold_support_size": 11,
+    "N": 15,
+    "rank": 14,
+    "families_needed": "Unpinned shifts and u_(block0,value0)=0 only"
+  },
+  "variance_cancellation_mean_check": {
+    "prime": 17,
+    "blocks": [
+      [
+        0,
+        1,
+        16
+      ],
+      [
+        0,
+        4,
+        13
+      ]
+    ],
+    "m_fold_support_size": 9,
+    "N": 6,
+    "rank": 5,
+    "families_needed": "Unpinned shifts and u_(block0,value0)=0 only"
+  },
+  "limits": [
+    "No universal sufficiency theorem is claimed.",
+    "Count pinning is stronger than one-slot pinning.",
+    "Finite cyclic examples do not test the tensor-contraction primitive.",
+    "The full-block C3 counterexample lies outside the proper-small-native-asymptotic regime."
+  ],
+  "overflow_bounds": {
+    "gram_suite": "At most N=9, W=729 ordered tuples and p=13. A full integer Gram entry is bounded by 9*N*W^2 <= 43046721. Implemented fiber moments are reduced mod p before products.",
+    "convolution_suite": "Each convolution or dot-product accumulation is bounded by p*(p-1)^2; tested p<=61 gives at most 219600. All values are reduced after each convolution; row reduction uses Python integers."
+  }
+}

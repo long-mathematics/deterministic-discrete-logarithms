@@ -1,0 +1,910 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,enumitem,xcolor,xurl}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Certified early termination and the time-complexity bottleneck},pdfauthor={Research working note},pdfsubject={Moment relations, dense Freiman presentations, and Cauchy spectra}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Discrete-log time-complexity addendum}
+\fancyhead[R]{\small 27 November 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{2em}
+
+\title{Certified early termination and the\\time-complexity bottleneck\\[0.6em]
+\large Moment relations, dense Freiman presentations, and exact Cauchy spectra}
+\author{Research working note}
+\date{27 November 2026}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+We develop a faster deterministic subroutine for the conditional discrete-logarithm
+framework of Liu, Zhang, and Ren. It aggregates true relations using sparse
+counting networks without candidate-label lookups. An exact lattice-index test
+certifies successful recovery of the full presentation. At the smaller-space
+parameter choice, successful time becomes
+$2^{O(b/\log\log b)}$; at another choice it becomes
+$2^{O(b/(\log b)^{1/4})}$. Failure is inconclusive and admits the previous
+worst-case fallback. A hierarchy of pinned first moments quantifies the
+additional generation theorem needed for a uniform time improvement.
+We also prove a dense equal-sum presentation theorem and determine the exact
+two-adic Smith spectrum of the relevant dense Cauchy model. No better
+worst-case time bound for every input is claimed.
+\end{abstract}
+
+\section{Status and scope}
+This addendum follows the conditional extension note \cite{prior}. Its
+algorithmic results use the same explicit Cauchy--Hermite contraction
+construction \cite{openai} and the sparse arithmetic and factor-base framework
+of \cite{lzr}. The source version inspected was the author-hosted manuscript
+dated November 23, 2026; byte identity with the current ePrint version was not
+established. All proofs of the additional algebraic statements are supplied
+below. We make no literature-priority claim and no new claim of independent
+certification of the external contraction theorem.
+
+The word \emph{certified} refers to an exact finite algebraic stopping test,
+not to formal proof-assistant verification. A successful prepass is correct;
+we have not proved that it succeeds on every native factor-base instance,
+on an asymptotic family of curves, or with a specified probability.
+
+Write $b=\lceil\log_2p\rceil$ and take $m$ in a fixed-polylogarithmic range.
+Logarithms are binary and truncated below when needed. The factor-base size
+is $N=2^{O(b/m)}\operatorname{poly}(b)$. Its deterministic construction and
+universal decomposition cost
+\[
+D_m(b)=2^{O(b/m+mb/\sqrt{\log b})}.
+\]
+The already established worst-case time is
+$2^{O(b/\sqrt{\log\log b})}$. The faster routine below produces a valid
+partial relation lattice on every input, and sometimes certifies completion
+within $D_m(b)$.
+
+
+
+\section{A faster certified moment prepass}
+\label{sec:moment-prepass}
+
+The following observation gives an additional, rigorously certified early
+termination mechanism. It does not improve the worst-case time bound for all
+inputs. Its significance is that a successful run recovers the entire
+presentation using only the faster scalar counting primitive, without any
+candidate-label lookup tensors.
+
+Let $\pi:\mathbb Z^N\twoheadrightarrow G$ send $e_j$ to the indexed
+factor-base element $A_j$, let $M=|G|$, and let $\mathcal D$ be the universal
+block-respecting $w=2m$ decomposition family. We regard a relation occurrence
+as an indexed triple $\tau=(j,X,Y)$ with
+$\operatorname{val}(Y)=\operatorname{val}(X)+A_j$, and put
+\[
+ r(\tau)=\operatorname{cnt}(Y)-\operatorname{cnt}(X)-e_j.
+\]
+Different occurrences can give the same integer vector; all sums below count
+occurrences with their multiplicity. For a predicate $C$ on occurrences define
+\[
+ B_C=\sum_{\tau:C(\tau)}r(\tau)r(\tau)^T\in\mathbb Z^{N\times N}.
+\]
+The empty predicate means the sum over all relation occurrences.
+
+\begin{proposition}[Certified moment prepass]
+\label{prop:moment-prepass}
+Assume the scalar Boolean tensor counting primitive used in the source
+manuscript. Let $\mathcal C$ have cardinality polynomial in $N,b$, with uniform
+enumeration and gadget construction polynomial in $N,b$ per member. Suppose
+each predicate, for a fixed shift $j$, can be imposed by a parsimonious sparse
+Boolean gadget with $O(mb)$ edges and degree $O(b^{3/4})$, with constants
+independent of $b,m$. Let $L_0$ be any already computed lattice satisfying
+\[
+ M\mathbb Z^N\subseteq L_0\subseteq\ker\pi;
+\]
+for example use the Neumann compression initialization. Then all $B_C$ and
+\[
+ L_{\mathcal C}=L_0+\sum_{C\in\mathcal C}B_C\mathbb Z^N
+\]
+can be computed deterministically in time
+\[
+ \operatorname{poly}(N,b)\,
+ 2^{O(mb/\sqrt{\log b})}
+ =2^{O(b/m+mb/\sqrt{\log b})},
+\]
+and space polynomial in $N,b$. If
+\[
+ [\mathbb Z^N:L_{\mathcal C}]=M,
+\]
+the algorithm has recovered $\ker\pi$ and the full invariant-factor
+coordinate system. The equality is an exact success certificate. If it
+fails, the larger-index lattice is a valid initialization for the existing
+separator algorithm.
+\end{proposition}
+
+\begin{proof}
+Every column of $B_C$ is an integer combination of true relations, since its
+$a$-th column is
+\[
+ \sum_{\tau:C(\tau)}r_a(\tau)r(\tau).
+\]
+Thus $L_{\mathcal C}\subseteq\ker\pi$, while the containment of
+$M\mathbb Z^N$ is preserved. The index certificate follows from the
+surjection $\mathbb Z^N/L_{\mathcal C}\twoheadrightarrow G$.
+
+For the complexity claim, each coordinate $r_a$ is a signed sum of $2w$
+slot indicators plus the constant $-\mathbf1_{a=j}$. Each indicator asks
+whether a specified tuple slot uses the specified indexed factor-base
+coordinate; its block is fixed, and equality with its fixed native address
+is a sparse bit-comparison gadget. Expanding $r_a r_b$ therefore
+expresses $(B_C)_{a,b}$ as a signed sum of $O(w^2)$ counts, each with at most
+two additional such slot restrictions. No arbitrary vector of labels is
+looked up. For fixed $j$, the relation predicate, the predicate $C$, and these
+restrictions together have $O(mb)$ edges and degree $O(b^{3/4})$. Their exact
+counts are obtained by the scalar counting primitive in
+$\operatorname{poly}(mb)2^{O(mb/\sqrt{\log b})}$ time and polynomial working
+space. Counts and moment entries have polynomial bit length in $b,m$.
+
+There are at most $N$ shifts, $N^2$ entries per matrix, and polynomially many
+predicates. Enumeration, integer linear combinations, and Hermite/Smith
+normal forms add only a polynomial in $N,b$. The factor-base construction
+and universal decompositions have the same displayed exponential scale.
+Finally $N=2^{O(b/m)}\operatorname{poly}(b)$ absorbs every fixed polynomial
+in $N$.
+\end{proof}
+
+Examples of admissible predicates are a fixed shift, $r_k=t$, an input
+multiplicity $\operatorname{cnt}(X)_k=t$ or
+$\operatorname{cnt}(Y)_k=t$, and a fixed bounded number of these conditions
+in conjunction. For the native block family, one indexed factor-base coordinate can occur
+in only two $X$ slots and two $Y$ slots. Each input-multiplicity or relation-
+coordinate pin thus needs $O(1)$ comparisons of $b$-bit group elements, or
+$O(b)$ edges. Input multiplicities lie in $\{0,1,2\}$ and relation
+coordinates in $[-3,2]$. The coarser universal range $[-w-1,w]$ is also valid,
+so the family of all one-coordinate coefficient pins has $O(Nw)$ members. In particular the following entire
+family has polynomial size:
+\[
+ \mathcal C=\{\top,\ r_k=t,\ j=j_0,\
+ \operatorname{cnt}(X)_k=t,\
+ j=j_0\ \wedge\ \operatorname{cnt}(X)_k=t,\
+ \operatorname{cnt}(Y)_k=t\}.
+\]
+Here the notation means all legal values of the indicated indices and
+multiplicities, not one chosen value of each.
+
+At $m\asymp(\log b)^{1/4}$, a successful prepass gives time and space
+$2^{O(b/(\log b)^{1/4})}$. At the smaller-space parameter
+$m\asymp\sqrt{\log b}/\log\log b$, its time is
+$2^{O(b/\log\log b)}$ and its space is
+$2^{O(b\log\log b/\sqrt{\log b})}$. These remain distinct profiles.
+The existing fallback retains worst-case time
+$2^{O(b/\sqrt{\log\log b})}$, with the selected profile's space bound.
+
+\subsection{A target-specific positive certificate}
+
+A full presentation is not required for every successful logarithm query.
+Suppose only $L\subseteq\ker\pi$ is known, with $M\mathbb Z^N\subseteq L$.
+Universal decompositions give lifts $\widetilde P,\widetilde Q$ in the known
+finite quotient $H_L=\mathbb Z^N/L$. If
+\[
+ \widetilde Q\in\langle\widetilde P\rangle,
+\]
+Smith coordinates and generalized CRT compute an integer $x$ with
+$\widetilde Q=x\widetilde P$ in $H_L$. Applying the map to $G$ proves
+$Q=xP$. Thus a positive cyclic-membership calculation in the larger quotient
+is already an exact certificate for the requested logarithm, even when the
+full-index certificate fails. The same statement holds for a positive
+multigenerator representation. Failure in $H_L$ is inconclusive: an additional
+kernel relation may make the representation possible in $G$. Such a failure
+must not be reported as nonmembership in $G$.
+
+\subsection{Exact finite experiments and their scope}
+
+The script \texttt{verify\_gram\_prepass.py} extends the seven earlier finite
+checks. For a group $\prod_i C_{q_i}$ it takes the identity and the standard
+generators, and all nonnegative vectors of weight $w=\sum_i(q_i-1)$.
+These are composition-type universal decompositions. They are not the native
+block-respecting affine factor bases used in the asymptotic algorithm; the
+experiments test the integer-lattice mechanism only.
+
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Group & $|G|$ & Compression & Total Gram & Relation pins & Input/shift pins\\
+\midrule
+$C_2\times C_2$ &4&8&8&8&4\\
+$C_2\times C_4$ &8&8&8&8&8\\
+$C_3\times C_3$ &9&9&9&9&9\\
+$C_2^3$ &8&64&32&8&8\\
+$C_4\times C_4$ &16&32&32&16&16\\
+$C_2\times C_6$ &12&24&12&12&12\\
+$C_3\times C_6$ &18&54&18&18&18\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every entry is the exact quotient index after adjoining the displayed
+families cumulatively. Compression alone closes two examples, the total
+Gram closes four, coefficient-coordinate partitions close six, and the
+additional input/shift partitions close all seven. The final Smith invariants
+are also checked. This is no uniform success theorem and supplies no claimed
+success probability or asymptotic benchmark.
+
+\subsection{Why a general improvement is still unproved}
+
+An unweighted Gram matrix does not in general determine the underlying
+integer relation lattice. For example
+\[
+ R_1=\begin{pmatrix}1&2\\-2&1\end{pmatrix},\qquad
+ R_2=\begin{pmatrix}1&-2\\2&1\end{pmatrix}
+\]
+have different index-five column lattices but
+$R_1R_1^T=R_2R_2^T=5I$. This is an abstract obstruction to a purely Gram-based
+argument, not a claimed counterexample within the native factor-base family.
+
+One can restore generic rank by distinct monomial weights. Over a field,
+assign each relation occurrence a distinct integer weight $a_\tau$ and form
+$\sum_\tau t^{a_\tau}r(\tau)r(\tau)^T$. A maximal independent row set has a
+unique minimum-weight basis in its represented column matroid. Cauchy--Binet
+therefore gives a unique lowest-degree nonzero monomial in the corresponding
+principal determinant. Its generic rank is the relation rank. But a native
+identifier for an occurrence ranges over $2^{O(b)}$ values; the resulting
+polynomial can have exponential degree. This argument does not provide a
+small deterministic hitting set. Moreover, evaluating weights modulo an odd
+prime is not automatically an allowed operation of the two-adic contraction
+primitive: lifting $O(b)$ weights of $O(b)$ bits can raise raw precision to
+$O(b^2)$. Both degree and precision require further work before this becomes
+a faster uniform algorithm.
+
+The concrete missing statement is therefore a rank or lattice-generation
+result for a polynomial-size family of predicates whose gadgets remain
+$O(mb)$-sparse. Proving it for the native factor bases would turn the certified
+prepass into a uniform $2^{O(b/(\log b)^{1/4})}$ deterministic algorithm. No such
+statement is established here.
+
+\section{A complete hierarchy of pinned first moments}
+\label{sec:hierarchy}
+
+The Gram formulation is convenient, but first moments give a more economical
+description and a quantitative depth parameter. Retain the ordered native
+tuple-witness convention. An elementary pin either fixes one tuple-slot
+address, fixes an input incidence count, or fixes one relation coordinate.
+A fixed shift $j$ may be specified separately. Slot pins enumerate only valid
+native addresses; invalid ones contribute zero and are omitted.
+In the native family an indexed
+factor-base entry belongs to one block, which contributes only two $X$ slots
+and two $Y$ slots. Thus an incidence or relation-coordinate pin needs only a
+constant number of address comparisons and $O(b)$ edges. There are
+$O(mN)$ choices of elementary pins, up to harmless fixed constants.
+
+Start with $M\mathbb Z^N\subseteq L_0\subseteq\ker\pi$, where $M=|G|$.
+Let $\mathcal P_d$ contain all conjunctions of at most $d$ such pins, with
+each possible fixed shift, and put
+\[
+s_C=\sum_{\tau:C(\tau)}r(\tau),\qquad
+L_d=L_0+\operatorname{span}_{\mathbb Z}\{s_C:C\in\mathcal P_d\}.
+\]
+Contradictory conjunctions simply give the zero vector. Ordered witnesses are
+counted with multiplicity throughout.
+
+\begin{theorem}[Depth-dependent certified computation]
+Fix $A>0$. For $2\le m\le(\log b)^A$ and $0\le d\le4m$, the lattice $L_d$
+can be computed deterministically, under the same scalar contraction premise,
+in time
+\[
+\boxed{\displaystyle
+T_d(b,m)=
+2^{O((d+1)b/m+mb/\sqrt{\log b})}
+}
+\]
+and space $\operatorname{poly}(N,b)=2^{O(b/m)}\operatorname{poly}(b)$.
+Every $L_d$ lies in $\ker\pi$, and index $|G|$ certifies equality.
+The hierarchy is complete at $d=4m$:
+\[
+L_{4m}=\ker\pi.
+\]
+\end{theorem}
+
+\begin{proof}
+Every $s_C$ is an integer sum of true relation vectors. Each entry expands
+into $O(m)$ ordinary sparse counts with one further fixed slot restriction.
+For $d\le4m$, the joined predicates have $O(db+mb)=O(mb)$ edges and the same
+admissible degree and parsimony bounds. Their exact counts therefore cost
+$2^{O(mb/\sqrt{\log b})}$ times a polynomial in $b$.
+
+The family has size at most $(c mN)^{d+1}$ for an absolute constant $c$.
+The coordinate loops and integer linear algebra give further fixed
+polynomial factors in $N,b$. Since
+$\log N=O(b/m+\log b)$ and $m$ is fixed-polylogarithmic, the
+$d\log(mb)$ contribution is absorbed by $b/m$ for sufficiently large $b$.
+This proves the time bound. Stream the vectors into a canonical Hermite
+basis; inclusion of $|G|\mathbb Z^N$ bounds its coordinate sizes and keeps
+space polynomial in $N,b$. Predicate descriptions themselves use only
+$O(d\log(mN))=\operatorname{poly}(b)$ bits.
+
+There are $4m$ native input slots across $X,Y$. Pinning all of them and the
+shift leaves either no witness or one witness, because the arithmetic
+encoding is parsimonious. Every true universal shift relation is consequently
+one of the vectors at depth $4m$. The universal translation-presentation
+theorem of \cite{prior} proves completeness.
+\end{proof}
+
+This is an instance-dependent time statement. The guaranteed depth $4m$
+only gives an exponential-in-$b$ bound, so completeness alone supplies no
+new worst-case subexponential exponent.
+
+The hierarchy also subsumes the Gram routines. If a predicate $C$ uses $d$
+pins with $d<4m$, then for every coordinate $a$,
+\[
+(B_C)_{\bullet,a}
+=\sum_{t=-3}^{2}t\,s_{C\wedge(r_a=t)}
+\in L_{d+1}.
+\]
+The constant range is the native block range; the separate composition
+experiments have different ranges.
+
+\paragraph{The structural theorem that would improve time.}
+If completion could be proved by a depth budget $d=d(b)$, balancing
+$(d+1)b/m$ and $mb/\sqrt{\log b}$ suggests
+\[
+m\asymp\sqrt{d+1}\,(\log b)^{1/4},\qquad
+T_d=
+2^{O\left(b\sqrt{d+1}/(\log b)^{1/4}\right)}.
+\]
+This applies whenever the parameter choice lies in the stated range and
+$d\le4m$. A fixed depth would give
+$2^{O(b/(\log b)^{1/4})}$. Even depth $O(\log\log b)$ would give
+\[
+2^{O\left(b\sqrt{\log\log b}/(\log b)^{1/4}\right)},
+\]
+which is asymptotically faster than the present worst-case bound.
+No such uniform depth theorem is proved here.
+
+There is also a target that retains the improved space bound. At
+$m\asymp\sqrt{\log b}/\log\log b$, every budget
+\[
+d+1=O\left(\frac{\sqrt{\log b}}{(\log\log b)^2}\right)
+\]
+still gives successful time $2^{O(b/\log\log b)}$ and space
+$2^{O(b\log\log b/\sqrt{\log b})}$. Thus a sublinear-in-$m$ generation theorem,
+rather than necessarily a constant-depth theorem, would already improve time
+at that space scale.
+
+The exact index test remains mandatory. A lack of rank growth at one or two
+successive depths is not by itself a valid stopping certificate.
+
+
+
+\section{Dense equal-sum relations and two-multiplier normalization}
+\label{sec:dense-freiman}
+
+The stronger density conclusion of the factor-base construction permits a
+simpler complete relation family. It removes the need to search over all
+factor-base shifts, although this changes polynomial factors in the table
+size rather than the leading worst-case exponent.
+
+\begin{theorem}[Dense equal-sum presentation]
+Let $G$ be a finite abelian group and let $F_1,\ldots,F_m$ be nonempty indexed
+sets. Put $S=F_1+\cdots+F_m$ and assume $|S|>2|G|/3$. There are
+$N=\sum_i|F_i|$ indexed coordinates $e_{i,a}$. Let $R_0\subseteq\mathbb Z^N$
+be generated by all differences between the incidence vectors of two
+block-respecting $2m$-tuples with the same sum, each tuple using two elements
+from every block. Then
+\[
+ \mathbb Z^N/R_0\cong G\oplus\mathbb Z^m,
+ \qquad [e_{i,a}]\longmapsto(a,e_i).
+\]
+\end{theorem}
+
+\begin{proof}
+Write $H=\mathbb Z^N/R_0$ and let $y_{i,a}=[e_{i,a}]$. For $g\in S$ define
+$f(g)$ as the sum of the $y$ labels in an $m$-term block representation of
+$g$. This is well-defined: append any fixed $m$-term block tuple to two
+representations of $g$ and use the defining equal-sum relation. The same
+relations show that $f$ is a Freiman two-homomorphism:
+\[
+ x+y=z+t\quad(x,y,z,t\in S)
+ \quad\Longrightarrow\quad f(x)+f(y)=f(z)+f(t).
+\]
+For $a\in G$, choose $x,x+a\in S$ and put
+$h(a)=f(x+a)-f(x)$. Such a pair exists because $|S|>|G|/2$. If also
+$y,y+a\in S$, the equality $(x+a)+y=x+(y+a)$ proves independence of the
+choice of $x$. For any $a,b$, the three translates $S$, $S-a$, and
+$S-a-b$ intersect because $|S|>2|G|/3$. Choosing $x$ in their intersection
+shows $h(a+b)=h(a)+h(b)$. Thus $h:G\to H$ is a homomorphism, and
+$f(g)=h(g)+c$ on $S$ for one constant $c$.
+
+Fixing the elements in every block other than $i$ gives
+$y_{i,a}-y_{i,a'}=h(a-a')$. Hence
+$y_{i,a}=h(a)+c_i$, with a constant $c_i\in H$ for each block.
+The map $\phi:\mathbb Z^N\to G\oplus\mathbb Z^m$ given by
+$e_{i,a}\mapsto(a,e_i)$ kills $R_0$. It is surjective: $S-S=G$ supplies
+$(g,0)$ for every $g$, and these elements together with any chosen element
+of each block supply $(0,e_i)$. Its induced map $\bar\phi:H\to
+G\oplus\mathbb Z^m$ sends $h(g)$ to $(g,0)$ and $c_i$ to $(0,e_i)$.
+The map $(g,z)\mapsto h(g)+\sum_i z_i c_i$ is therefore its inverse.
+\end{proof}
+
+\begin{corollary}[Two multipliers remove every block constant]
+Set $w=2m$ and $a=w+1$. For every indexed factor-base element $A_j$, choose
+one block-respecting $w$-term decomposition $U_j$ of $aA_j$ and one $V_j$
+of $(a+1)A_j$. Let $H_a,H_{a+1}$ be the corresponding relation matrices,
+with columns $ae_j-\operatorname{cnt}(U_j)$ and
+$(a+1)e_j-\operatorname{cnt}(V_j)$. Then
+\[
+ \ker\pi=R_0+H_a\mathbb Z^N+H_{a+1}\mathbb Z^N,
+ \qquad \pi(e_j)=A_j.
+\]
+No primality, cyclicity, or known-annihilator assumption is needed for this
+algebraic equality.
+\end{corollary}
+
+\begin{proof}
+The decompositions exist because $S+S=G$. Under the preceding isomorphism,
+a column from block $i$ of the two matrices has image respectively
+\[
+ (0,ae_i-2\mathbf1),\qquad (0,(a+1)e_i-2\mathbf1).
+\]
+Their difference is $(0,e_i)$. Thus the added relations kill precisely the
+free block-constant part and leave the quotient $G$.
+\end{proof}
+
+With only the first multiplier, the block quotient is
+$\mathbb Z^m/(aI-2J)\mathbb Z^m\cong(\mathbb Z/a\mathbb Z)^{m-1}$.
+Indeed the relations $ac_i=2C$, where $C=\sum_i c_i$, imply
+$C=(a-2m)C=0$, followed by $ac_i=0$ and $\sum_i c_i=0$. Therefore, if
+$M=|G|$ is also imposed as an annihilator,
+\[
+ \mathbb Z^N/(R_0+H_a\mathbb Z^N+M\mathbb Z^N)
+ \cong G\oplus(\mathbb Z/\gcd(M,a)\mathbb Z)^{m-1}.
+\]
+In particular one multiplier suffices whenever $\gcd(M,2m+1)=1$, as in
+prime order $M>2m+1$.
+
+In fact, only one chosen indexed element per block needs both multiplier
+relations: their images already generate each $(0,e_i)$. Thus $2m$
+universal decompositions suffice for this normalization once the equal-sum
+relations are included. Constructing both columns for every entry, as above,
+is also valid and may give a stronger initial lattice before that inclusion.
+
+For the algorithm, these universal decompositions construct the
+normalizing relations at the faster factor-base cost. Thereafter, if the
+current lattice is still incomplete, an omitted equal-sum relation is
+guaranteed to exist. The shifted positive separator may be replaced by its
+zero-shift version, and only Smith-coordinate labels need be scanned. The
+lookup arities remain $O(b/m)$ and the residual-contraction bottleneck is
+unchanged. Thus this theorem simplifies the exact separation task and lowers
+its table-polynomial overhead; it does not by itself establish a smaller
+order for the main time exponent.
+
+\section{Exact Cauchy spectra and the limits of the current estimates}
+\label{sec:time-cauchy}
+
+Two natural refinements are to change the grouping schedule and to use the
+factorial divisibility in Cauchy interpolation more efficiently.  The
+following calculations identify what those refinements can accomplish.
+The matrix statement is unconditional.  The conclusions about algorithmic
+parameters refer specifically to the contraction framework and bounds in
+the preceding working note; they are not lower bounds for discrete logarithms.
+
+\begin{samepage}
+\begin{theorem}[Two-adic Smith spectrum of a dense Cauchy tile]
+\label{thm:time-cauchy-spectrum}
+Let $R\ge1$, $k\ge1$, $h=2^k$, and let $t$ be an odd integer.  The matrix
+\[
+ C_{i\ell}=\frac{1}{t+h(i-\ell)},\qquad 0\le i,\ell<R,
+\]
+has entries in $\mathbb Z_2$ and Smith valuations
+\[
+ \lambda_j=2kj+2v_2(j!)
+ =2(k+1)j-2s_2(j),\qquad 0\le j<R,
+\]
+where $s_2(j)$ is the sum of the binary digits of $j$ and $s_2(0)=0$.
+The same assertion holds over an unramified extension of $\mathbb Z_2$
+when $t$ is any unit of that extension.
+\end{theorem}
+\end{samepage}
+
+\begin{proof}
+There is an explicit factorization $C=L\operatorname{diag}(d_j)U$, where
+$L$ is unit lower triangular, $U$ is unit upper triangular, and
+\begin{align*}
+ L_{ij}
+ &=\binom{i}{j}\prod_{s=0}^{j}
+       \frac{t+h(j-s)}{t+h(i-s)}, &&i\ge j,\\
+ U_{j\ell}
+ &=\binom{\ell}{j}\prod_{s=0}^{j}
+       \frac{t+h(s-j)}{t+h(s-\ell)}, &&\ell\ge j,\\
+ d_j
+ &=\frac{(-1)^j h^{2j}(j!)^2}
+ {t\prod_{r=1}^{j}(t^2-h^2r^2)}.
+\end{align*}
+These identities follow by Gaussian elimination of a Cauchy matrix:
+at step $j$, divide the surviving entry in column $j$ by the pivot;
+the differences of the equally spaced row parameters produce
+$\prod_{s<j}(i-s)/(j-s)=\binom{i}{j}$, and the corresponding column
+calculation gives $U$.  The pivot is the ratio of successive leading
+Cauchy determinants, giving the displayed $d_j$.  This also proves the
+factorization over any characteristic-zero field in which the displayed
+denominators are nonzero.
+
+Every denominator in these formulas is a two-adic unit.  Thus $L$ and
+$U$ and their inverses have integral entries, while
+\[
+ v_2(d_j)=2kj+2v_2(j!).
+\]
+These valuations increase, since
+$\lambda_{j+1}-\lambda_j=2k+2v_2(j+1)>0$.
+Multiplying rows by units therefore turns the diagonal factor into its
+Smith form.  Legendre's identity $v_2(j!)=j-s_2(j)$ gives the second
+formula.  The argument uses only that $t$ and all $t+hn$ are units, so
+it also proves the extension-field assertion.
+\end{proof}
+
+In the parity-tile case $k=1$, the valuations are
+\[
+ \lambda_j=4j-2s_2(j).
+\]
+Consequently the number of nonzero Smith coordinates modulo $2^p$ is
+\[
+ \#\{j<R:\lambda_j<p\}
+ =\min\{R,\ p/4+O(\log(p+1))\}.
+\]
+More generally the central term is $p/(2(k+1))$, with error
+$O(1+\log(p+1)/(k+1))$.  The spectrum remains linear in the rank
+index.  A two-sided Newton or Cauchy basis can therefore improve the
+constant in a linear valuation bound, but does not supply a superlinear
+valuation gain.
+
+\paragraph{Application and qualification.}
+At a retained node of valuation $i$ in the contraction construction,
+matching row and column residue classes modulo $2^{i+1}$ can give,
+after normalization by $2^i$, a block of the form in
+Theorem~\ref{thm:time-cauchy-spectrum} with $k=1$.
+The theorem describes a \emph{dense} block with consecutive row and
+column indices.  Missing real ports, deleted rows or columns, and
+particular tensor data can improve the rank of an actual interaction.
+A nonzero common scalar of valuation $v$ shifts every Smith valuation
+by $v$; a zero common scalar makes the entire block zero.  The dense
+model therefore diagnoses the absence of a generic superlinear
+factorial gain, rather than asserting a lower bound for every block
+arising in a discrete-logarithm instance.
+
+\begin{proposition}[Sharpness of the weighted counting estimate]
+\label{prop:time-mode-count}
+Suppose that an abstract mode list contains $K\ge1$ variables of each
+weight $1,\ldots,J$, and that exponent vectors are retained whenever
+their total weight is at most $P$.  If
+$J=\lfloor\sqrt{P/K}\rfloor\ge1$, this list contains at least
+$2^{KJ}$ retained exponent vectors.  In particular, for $P/K\ge4$
+the logarithm of their number is $\Omega(\sqrt{KP})$.
+\end{proposition}
+
+\begin{proof}
+Choose every exponent independently from $\{0,1\}$.  There are
+$2^{KJ}$ choices, and even the all-one choice has weight
+\[
+ K\sum_{j=1}^{J}j=KJ(J+1)/2\le KJ^2\le P.
+\]
+For $P/K\ge4$, $J\ge\tfrac12\sqrt{P/K}$.
+\end{proof}
+
+For a strict precision cutoff, replace $P$ by $P-1$; the asymptotic
+conclusion is unchanged.
+
+Writing $n$ for a network edge count, with $K=\Theta(n/D)$ and
+$P=\Theta(nD/u)$, choosing a suitably
+small constant in $J=\Theta(D/\sqrt u)$ gives
+$2^{\Omega(n/\sqrt u)}$ choices.  Their ordinary total degree is
+only $O(n/\sqrt u)$, so the additional constraint that total degree
+be at most $n$ does not change this example for sufficiently large
+$u$.  Fixed constant multiples of the weights, and offsets
+$O(\log D)$, leave the order unchanged when
+$D/\sqrt u\gg\log D$, as in the active parameter range.
+
+This proposition is a lower example for the \emph{counting information
+used by the present estimate}.  It does not assert that all these modes
+have nonzero coefficients in the application or that every algorithm
+must enumerate them separately.  A faster way to sum them collectively
+remains a possible source of improvement.
+
+\paragraph{The persistent lookup degree.}
+Every grouping step retains an old vertex together with all its ports
+in one child.  A child containing an original lookup therefore still
+has degree $\Theta(b/m)$.  Shrinking its internal edge count cannot
+increase its ratio of edge count to maximum degree.  Repeated use of
+the same degree-sensitive scalar estimate consequently does not turn
+the residual parameter $\rho=O(\log m)$ into $\Theta(\log b)$.
+Different group counts and depth schedules do not remove this retained
+vertex.  This observation concerns that estimate and that representation;
+it does not rule out another representation or a contraction theorem
+which uses more information than the maximum degree.
+
+For the established single-expansion bound, its principal exponent is
+\[
+ \mathcal E(m)=\frac bm+
+ bm\sqrt{\frac{\log m}{\log b}}+
+ \frac b{\sqrt{\log m}}.
+\]
+Balancing the last two terms gives
+$m\log m\asymp\sqrt{\log b}$, and hence
+$\mathcal E(m)=\Theta(b/\sqrt{\log\log b})$ at its optimum.
+This optimizes a proved upper-bound expression; it is not a lower bound
+on the actual running time of arbitrary algorithms.
+
+\paragraph{A precise stronger target.}
+Suppose a new residual-network theorem replaced the current cost by
+$2^{O(b/\log m)}$, with the same entry-evaluation and polynomial-space
+guarantees, while retaining the existing core expansion.  Choosing
+\[
+ m\asymp\frac{\sqrt{\log b}}{(\log\log b)^{3/2}}
+\]
+would then give
+\[
+ T(b)=2^{O(b/\log\log b)},\qquad
+ S(b)=2^{O(b(\log\log b)^{3/2}/\sqrt{\log b})}.
+\]
+Indeed the expansion and proposed residual terms both have order
+$b/\log\log b$; the factor-base, direct-entry, and digit-enumeration
+terms are smaller.  The needed residual theorem has not been proved
+here.  One possible route would aggregate the weighted mode sum while
+preserving its local dependence on child tensors.  Counting feasible
+mode vectors or encoding their indices without a locality guarantee
+does not establish that improvement.
+
+\paragraph{Exact checks.}
+The accompanying script \texttt{verify\_cauchy\_spectrum.py} verifies the
+displayed $LDU$ identity over the rationals and the Smith valuations
+after clearing an odd common denominator.  It checks
+$t\in\{1,3,7\}$, $k\in\{1,2\}$, and
+$R\in\{2,3,4,6,8,12\}$, for 36 exact cases.  These computations
+corroborate the formulas; the general result is proved above.
+
+\section{Proper-block evidence and a boundary counterexample}
+\label{sec:proper-evidence}
+
+The experiments here are exact finite algebraic calculations. They do not
+implement or test the external tensor-contraction algorithm. The complete
+parameter record is supplied in
+\texttt{lookup\_experiment\_record.json}, together with the scripts.
+
+\subsection{A reproducible proper-block sample}
+
+Take the additive group $C_q$ with $q$ prime, and choose nonempty proper
+subsets $F_i\subsetneq C_q$. Separate blocks retain separate indexed
+coordinates even when their underlying group elements agree. Every
+decomposition has two ordered entries per block. When an ordered pair is
+compressed to an incidence vector, an unequal pair has multiplicity two,
+while an equal pair has multiplicity one. These multiplicities are included
+in every moment.
+
+The deterministic seed $2732026$ selects 400 candidate families with the
+following ranges. Families are retained only when
+$|F_1+\cdots+F_m|>q/2$, which makes the $2m$-term decomposition universal.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$q$ & $m$ & Block sizes & Candidates & Retained & Density $>7/8$\\
+\midrule
+5&2&2,3,4&100&100&70\\
+7&3&2,3&100&100&72\\
+11&2&3,4&50&49&13\\
+11&3&2,3&50&49&24\\
+13&2&3,4&50&48&2\\
+13&3&2,3&50&47&9\\
+\midrule
+&&Total&400&393&190\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In all 393 retained cases, the columns of the shift-conditioned and
+input-count-conditioned Gram matrices span the $(N-1)$-dimensional true
+kernel over $\mathbb F_q$. The tested families include fixed shifts,
+one input-count pin, and their conjunctions. Relation-coordinate pins were
+not needed for full rank. In 200 cases the initial compression had only
+rank one over $\mathbb F_q$, so those examples were not already complete
+at initialization. Of the 393 cases, 162 had full $m$-fold support.
+
+For prime order, this modular rank is an exact lattice certificate once
+$q\mathbb Z^N$ is included: the resulting quotient has order $q$. It is
+not merely a floating-point rank estimate. The arithmetic uses exact
+modular operations with checked bounds on intermediate 64-bit integers;
+modular row reduction uses Python integers.
+
+A separate 40-case sample and several structured families also had full
+rank using first moments alone. The default first-moment script reproduces
+the structured complement examples $F_i=C_q\setminus\{0\}$ for
+$(q,m)=(7,2),(11,3),(19,5),(23,6),(31,8)$. In those examples, the unpinned
+fixed shifts and the sole additional condition that one specified
+input count is zero already span the kernel.
+
+Count pins must not be confused with single-slot pins. A count-zero
+condition excludes an entry from both slots of a block; a count-two
+condition fixes both slots. These can detect relations missed by a
+condition on only one slot.
+
+\paragraph{What this evidence does and does not say.}
+These are abstract proper subsets of cyclic groups, not instantiated native
+affine factor bases of elliptic curves. Only 190 of the 393 cases meet the
+stronger density level used in the source construction. The results support
+investigating a structural theorem, but establish neither its truth nor a
+success probability nor an asymptotic running-time bound.
+
+The earlier seven composition examples also admit an alternative cheap
+normalization: adjoining decompositions for both multipliers $w+1$ and
+$w+2$ already closes six of the seven examples. For $C_2^3$, the index drops
+from $64$ to $32$, still above the correct order $8$. Thus the displayed
+Gram table uses a one-multiplier baseline, and must not be interpreted as
+showing that every gain there is exclusive to moment relations.
+
+\subsection{An exact failure outside the proper-small-block regime}
+
+The same bounded pin family is not sufficient for arbitrary universal
+block decompositions. Let $G=C_3$, $m=4$, and $F_i=G$ for all four blocks.
+There are $N=12$ indexed coordinates and $w=8$ entries per decomposition.
+Let $d_0$ use the zero entry twice in each block and put
+\[
+H=9I-d_0\mathbf1^T,\qquad
+L_0=3\mathbb Z^{12}+H\mathbb Z^{12}.
+\]
+These are true relations because $9A_j=0$. Modulo three, $H$ has rank one,
+so $[\mathbb Z^{12}:L_0]=3^{11}$, whereas the full relation lattice
+has index three.
+
+Fix a shift and an entry $r_a r_b$ of a Gram matrix. The two relation
+coordinates depend on at most two blocks. One additional input-count,
+output-count, or relation-coordinate pin involves at most one further
+block. At least one of the four blocks is untouched. After fixing all
+variables outside that block, its four ordered variables satisfy one
+additive equation in $C_3$ and have exactly $3^3=27$ completions. The
+matrix-entry weight and the pin condition are constant on those
+completions. Consequently every such Gram entry is divisible by 27.
+Summing over shifts preserves the divisibility.
+
+Every added Gram column is therefore already in $3\mathbb Z^{12}$.
+The whole stated pin family leaves $L_0$ unchanged. This is a rigorous
+counterexample to a completely unrestricted sufficiency claim.
+
+The failure can persist after adding the second normalization multiplier.
+For $10A_j=A_j$, choose the valid decomposition
+$V_j=d_0-e_{1,0}+e_{1,A_j}$, changing one zero slot in the first block,
+and let $H_{10}$ have columns $10e_j-V_j$. Modulo three, the difference
+between its column and the corresponding column of $H$ is
+$e_j+e_{1,0}-e_{1,A_j}$. These relations kill $e_{1,0}$ and identify
+$e_{i,a}$ with $e_{1,a}$ in every block. No further relation is imposed
+on $e_{1,1}$ and $e_{1,2}$: the image of $H$ is already zero after these
+identifications. Hence
+\[
+\mathbb Z^{12}/(3\mathbb Z^{12}+H\mathbb Z^{12}+H_{10}\mathbb Z^{12})
+\cong C_3^2.
+\]
+Its index is nine rather than three, and all the stated Gram columns
+remain zero in this quotient. The accompanying exact script checks both
+initial indices. This is an admissible normalization choice, not a claim
+that every choice fails.
+
+The example uses
+full-group blocks, not the proper small native blocks in the asymptotic
+construction, and does not refute a theorem under the latter hypotheses.
+
+\section{A second sufficient route: sparse candidate-label circuits}
+\label{sec:label-circuits}
+
+The native factor-base address is already sparse arithmetic. The difficult
+object is an arbitrary candidate-coordinate table produced during
+Hermite/Smith updates. Its lookup value has the form
+$(1+z)^{\sigma y(a)}$, where $a$ is an address and $\sigma\in\{-1,1\}$.
+The first coefficient already contains the table entry $y(a)$.
+
+Suppose every table actually reached by the deterministic algorithm has
+a uniformly constructible parsimonious Boolean circuit with $O(b)$ output
+bits, $O(bf(b))$ edges, admissible maximum degree, and construction cost
+polynomial in the explicit table size and $b$. Here
+$1\le f(b)\le O(\sqrt{\log b})$. For output bit $y_j$, attach unary weights
+\[
+w_j(0)=1,\qquad w_j(1)=(1+z)^{\sigma 2^j}.
+\]
+Their product is exactly $(1+z)^{\sigma y(a)}$ in the same truncated
+two-adic coefficient ring. Parsimony prevents unintended multiplicities.
+The unary weights are computable in polynomial time at the required
+precision, including for negative exponents.
+
+This hypothesis replaces all candidate-label lookups by a network with
+$O(mbf(b))$ edges. Direct sparse contraction would give
+\[
+T(b,m)=2^{O(b/m+mbf(b)/\sqrt{\log b})}.
+\]
+Balancing the terms, when the resulting $m$ lies in the permitted range,
+gives
+\[
+m\asymp\frac{(\log b)^{1/4}}{\sqrt{f(b)}},
+\qquad
+T(b)=2^{O(b\sqrt{f(b)}/(\log b)^{1/4})}.
+\]
+This improves the present exponent if
+$f(b)=o(\sqrt{\log b}/\log\log b)$.
+No such sparse-circuit property has been proved for the maintained
+candidate tables. Sparse point decoding alone does not establish it.
+
+\subsection{Why generic table factorization is insufficient}
+
+A table on $k$ bits with values in $\{0,\ldots,q-1\}$ contains
+$2^k\log_2q$ bits of arbitrary information. A Boolean tensor network
+with $E$ edges/vertices, maximum degree $\delta$, and at most $B$ bits
+describing each tensor entry has at most
+\[
+O(E2^\delta B+E\log E)
+\]
+bits of description, including its topology. To represent every table,
+one therefore needs
+\[
+2^k\log_2q\le O(E2^\delta B+E\log E).
+\]
+For $E,B$ polynomial in $b$, and $\log q=\Theta(b)$, this forces
+$\delta\ge k-O(\log b)$. Lowering the degree of a generic table requires
+paying elsewhere in its representation size. A decision tree can lower
+local degree, but may require exponentially many nodes.
+
+This is a counting obstruction for unrestricted tables. It is not a
+lower bound for the tables reached by this algorithm, and it does not
+rule out finding useful algebraic structure in those tables.
+
+\section{The next mathematical target}
+
+The highest-priority time question is now concrete:
+\begin{quote}
+For the native dense affine factor bases, prove that the pinned first
+moments recover the full relation lattice by a sufficiently small depth,
+after including the known annihilator and cheap normalization relations.
+\end{quote}
+A fixed-depth theorem would yield the faster factor-base-scale bound.
+A depth $O(\log\log b)$ would still improve the existing worst-case
+exponent. At the smaller-space parameter, a depth budget
+$O(\sqrt{\log b}/(\log\log b)^2)$ would be enough for time
+$2^{O(b/\log\log b)}$.
+
+The proper-block finite checks and the unrestricted counterexample show
+why the hypotheses matter. An alternative is to replace residual mode
+enumeration by a sum-preserving contraction with provably smaller cost,
+or to prove sparse circuits for the actual candidate labels. None of
+these three structural advances is proved here.
+
+Faster matrix multiplication, fewer successful lattice cuts, and removal
+of the shift loop may improve polynomial factors in $N$. For the active
+parameters those contribute $O(b/m)$ to the time exponent, below the
+current residual bottleneck. They are useful implementation improvements,
+but do not on their own yield a smaller asymptotic order for that exponent.
+
+\begin{thebibliography}{9}
+
+\bibitem{lzr}
+S. Liu, B. Zhang, and K. Ren.
+\emph{A Deterministic Subexponential-time Algorithm for the Discrete
+Logarithm Problem}. Manuscript dated 23 November 2026, 24 pages.
+IACR ePrint 2026/3020,
+\url{https://eprint.iacr.org/2026/3020}.
+Inspected author copy linked from
+\url{https://bcds.zju.edu.cn/2026/1123/c84892a3230318/page.htm}.
+
+\bibitem{openai}
+OpenAI. \emph{The Exponential Time Hypothesis is False}.
+25 October 2026. Appendix D, particularly the explicit source
+\texttt{build/quantitative-contraction.tex}.
+\url{https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}.
+
+\bibitem{prior}
+\emph{Conditional extensions for deterministic discrete logarithms}.
+Working note, 27 November 2026.
+\url{https://github.com/long-mathematics/deterministic-discrete-logarithms}.
+The inspected manuscript source was the repository blob
+\texttt{70057f7fdbbcfa72954a9fba8ed3c7a33427813c}.
+
+\end{thebibliography}
+\end{document}
+

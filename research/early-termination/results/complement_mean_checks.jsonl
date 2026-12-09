@@ -1,0 +1,5 @@
+{"p": 7, "m": 2, "sizes": [6, 6], "N": 12, "mean_rank": 11, "target_rank": 11, "pin_families_needed": 2, "last_pin": [0, 0, 0]}
+{"p": 11, "m": 3, "sizes": [10, 10, 10], "N": 30, "mean_rank": 29, "target_rank": 29, "pin_families_needed": 2, "last_pin": [0, 0, 0]}
+{"p": 19, "m": 5, "sizes": [18, 18, 18, 18, 18], "N": 90, "mean_rank": 89, "target_rank": 89, "pin_families_needed": 2, "last_pin": [0, 0, 0]}
+{"p": 23, "m": 6, "sizes": [22, 22, 22, 22, 22, 22], "N": 132, "mean_rank": 131, "target_rank": 131, "pin_families_needed": 2, "last_pin": [0, 0, 0]}
+{"p": 31, "m": 8, "sizes": [30, 30, 30, 30, 30, 30, 30, 30], "N": 240, "mean_rank": 239, "target_rank": 239, "pin_families_needed": 2, "last_pin": [0, 0, 0]}
