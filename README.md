@@ -47,32 +47,35 @@ $\mathbb F_p^\times$.
 The main components are:
 
 1. **A one-step contraction tradeoff.** For fixed-polylogarithmic $m$,
-   
 
-   $$\log_2 T=O\negthinspace \left(\frac bm+ bm\sqrt{\frac{\log m}{\log b}}+ \frac b{\sqrt{\log m}}+m^2\log b\right),\qquad S=2^{O(b/m)}\mathop{\mathrm{poly}}\nolimits(b).$$
+   $$
+   \log_2 T=O\negthinspace \left(\frac bm+ bm\sqrt{\frac{\log m}{\log b}}+ \frac b{\sqrt{\log m}}+m^2\log b\right),\qquad S=2^{O(b/m)}\mathop{\mathrm{poly}}\nolimits(b).
+   $$
 
 2. **Universal short translation relations.** If
    $\pi:\mathbb Z^N\twoheadrightarrow G$, $\pi(e_j)=A_j$, and
    $\pi(\mathcal D)=G$, then
-   
 
-   $$\ker\pi=\mathop{\mathrm{span}}\nolimits_{\mathbb Z} \lbrace v-u-e_j:\space u,v\in\mathcal D,\space \pi(v)=\pi(u)+A_j\rbrace .$$
+   $$
+   \ker\pi=\mathop{\mathrm{span}}\nolimits_{\mathbb Z} \lbrace v-u-e_j:\space u,v\in\mathcal D,\space \pi(v)=\pi(u)+A_j\rbrace .
+   $$
 
 3. **Sharp determinant compression.** For $D\ge0$ with every column summing to
    $w$ and $a>w$,
-   
 
-   $$0\lt \det(aI-D)\le a^N-w^N.$$
+   $$
+   0\lt \det(aI-D)\le a^N-w^N.
+   $$
 
-   
    Smith-normal-form identities extend the compression and exact stopping
    certificate to composite moduli.
 
 4. **Reusable preprocessing.** Once factor-base coordinates have been learned,
    each later coordinate query takes
-   
 
-   $$D_m(b)=\mathop{\mathrm{poly}}\nolimits(b,m)\thinspace 2^{O(b/m+mb/\sqrt{\log b})}.$$
+   $$
+   D_m(b)=\mathop{\mathrm{poly}}\nolimits(b,m)\thinspace 2^{O(b/m+mb/\sqrt{\log b})}.
+   $$
 
 5. **Fixed-degree extensions.** The argument transfers to
    $\mathbb F_{p^r}^{\times}$ and $E(\mathbb F_{p^r})$ for fixed $r$, fixed
